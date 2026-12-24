@@ -401,13 +401,13 @@
   <section id="shopView">
     <div class="hero">
       <div class="hero-inner">
-        <div class="hero-kicker">Paystack First Checkout • 30 Undamaged • 30 Salvage • 30 Spare Parts</div>
+        <div class="hero-kicker">Paystack First Checkout • 80 Undamaged • 80 Salvage • 45 Spare Parts</div>
         <h1>Search Verified Bikes, Salvage Projects &amp; Spare Parts</h1>
         <p>Pay securely in <strong>GH₵</strong> via Paystack (MTN MoMo, Telecel Cash, cards) before dispatch. If you run into any payment challenge after checkout, use our WhatsApp support desk.</p>
         <div class="hero-stats">
-          <div class="stat"><strong>30 Undamaged</strong>Ready-to-ride scooters &amp; clean bikes</div>
-          <div class="stat"><strong>30 Damaged / Salvage</strong>Rebuild &amp; project motorcycles</div>
-          <div class="stat"><strong>30 Spare Parts</strong>OEM rotors, chains, coils &amp; kits</div>
+          <div class="stat"><strong>80 Undamaged</strong>Ready-to-ride scooters &amp; clean bikes</div>
+          <div class="stat"><strong>80 Damaged / Salvage</strong>Rebuild &amp; project motorcycles</div>
+          <div class="stat"><strong>45 Spare Parts</strong>OEM rotors, chains, coils &amp; kits</div>
           <div class="stat">
             <strong>Support WhatsApp</strong>
             <a href="https://wa.me/15814047620?text=Hi%20MotoGH%20Support%2C%20I%20need%20help%20with%20my%20order." target="_blank" rel="noopener">+1 (581) 404-7620</a>
@@ -435,10 +435,10 @@
 
       <div class="pills-wrap">
         <div class="pills" id="categoryPills">
-          <button type="button" class="pill active" data-cat="all" onclick="pickCategory('all')">All (90)</button>
-          <button type="button" class="pill" data-cat="undamaged" onclick="pickCategory('undamaged')">Undamaged (30)</button>
-          <button type="button" class="pill" data-cat="damaged" onclick="pickCategory('damaged')">Damaged / Salvage (30)</button>
-          <button type="button" class="pill" data-cat="parts" onclick="pickCategory('parts')">Spare Parts (30)</button>
+          <button type="button" class="pill active" data-cat="all" onclick="pickCategory('all')">All (205)</button>
+          <button type="button" class="pill" data-cat="undamaged" onclick="pickCategory('undamaged')">Undamaged (80)</button>
+          <button type="button" class="pill" data-cat="damaged" onclick="pickCategory('damaged')">Damaged / Salvage (80)</button>
+          <button type="button" class="pill" data-cat="parts" onclick="pickCategory('parts')">Spare Parts (45)</button>
         </div>
         <div class="result-meta" id="resultMeta">Showing listings</div>
       </div>
@@ -641,7 +641,7 @@
     const PAYSTACK_PUBLIC_KEY = "pk_live_d2e25547f3d9b05d95c37560caecd90e39e2e534";
     const VERIFY_ENDPOINT = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/verify";
     const WHATSAPP_NUMBER = "15814047620";
-    const ITEMS_STORAGE_KEY = "motogh_items_v5";
+    const ITEMS_STORAGE_KEY = "motogh_items_v6";
     const PAGE_SIZE = 24;
 
     const FREIGHT_RATES = {
@@ -680,22 +680,46 @@
 
     const CITIES = ["Accra", "Kumasi", "Takoradi", "Tamale"];
 
+    // Original 50 + Added 30 = 80 Undamaged
     const UNDAMAGED_MODELS = [
-      "White Scooter 150cc", "Yamaha NMAX 155", "Honda PCX 160", "Yamaha Aerox 155", "Suzuki Burgman 200",
       "Yamaha MT-03", "Bajaj Boxer BM150", "Honda CB500F", "TVS Apache RTR 200", "Haojue KA150",
       "Suzuki Gixxer SF", "Yamaha R3", "Honda CRF300L", "Kawasaki Ninja 400", "Bajaj Pulsar NS200",
       "Daytona 150", "Apsonic AP150-23", "Yamaha XSR700", "Honda CB190R", "KTM Duke 390",
       "Royal Enfield Classic 350", "TVS Raider 125", "Yamaha Tenere 700", "Honda Africa Twin", "BMW G310GS",
-      "Haojue Lucky 110", "Bajaj CT125X", "Yamaha FZ-S V3", "Suzuki V-Strom 650", "Triumph Trident 660"
+      "Haojue Lucky 110", "Bajaj CT125X", "Yamaha FZ-S V3", "Suzuki V-Strom 650", "Triumph Trident 660",
+      "Yamaha MT-07", "Honda Rebel 500", "Kawasaki Z650RS", "TVS HLX 150", "Daytona 250",
+      "Yamaha NMAX 155", "Honda PCX 160", "Apsonic Aloba", "Suzuki Burgman 200", "KTM Adventure 390",
+      "Yamaha Tracer 7", "Honda Hornet 750", "Kawasaki Versys 650", "Bajaj Dominar 400", "Royal Enfield Himalayan",
+      "Yamaha Aerox 155", "Honda Transalp 750", "Suzuki Hayabusa", "BMW F850GS", "Yamaha MT-09",
+      "Honda CB650R", "Kawasaki Vulcan S", "TVS Ronin", "Haojue DR160", "Ducati Scrambler",
+      // Added 30 Undamaged (including white scooter style)
+      "White Commuter Scooter 125", "White City Scooter 150", "Honda Activa 125", "Suzuki Access 125", "TVS Ntorq 125",
+      "Yamaha Fascino 125", "Honda Dio 110", "Piaggio Liberty 150", "SYM Symphony 125", "Kymco Agility 125",
+      "Kymco Like 150i", "Vespa Primavera 150", "Honda Lead 125", "Yamaha Janus 125", "Suzuki Address 110",
+      "Haojue VS125 Scooter", "TVS Jupiter 125", "Honda Click 160", "Yamaha Mio Gravis", "Benelli Panarea 125",
+      "Zontes 155G", "CFMoto 300NK", "Voge 300R", "Lifan KPT 200", "Apsonic AP125-8",
+      "Royal Alloy GP150", "Scomadi TT125", "Aprilia SR 160", "Hero Pleasure Plus", "Bajaj Chetak Electric"
     ];
 
+    // Original 50 + Added 30 = 80 Damaged / Salvage
     const DAMAGED_MODELS = [
       "Honda CRF250L", "Kawasaki Z650", "Yamaha MT-07", "Bajaj Boxer BM150", "Suzuki GSX-R600",
       "KTM Duke 250", "Yamaha R6", "Honda CBR600RR", "TVS Apache 160", "Kawasaki Ninja 650",
       "Yamaha FZ6", "Honda CB500X", "Bajaj Pulsar 180", "Suzuki SV650", "Yamaha XJ6",
       "Honda NC750X", "KTM RC390", "Yamaha MT-03", "Kawasaki KLX230", "Suzuki DR-Z400",
       "Honda CRF450R", "Yamaha YZ250F", "Bajaj Boxer 150X", "Triumph Street Triple", "BMW S1000RR",
-      "Kawasaki Z900", "Honda CB1000R", "Yamaha XSR900", "Suzuki Bandit 650", "KTM 790 Duke"
+      "Kawasaki Z900", "Honda CB1000R", "Yamaha XSR900", "Suzuki Bandit 650", "KTM 790 Duke",
+      "Honda Transalp 650", "Yamaha WR250R", "Bajaj Avenger 220", "TVS RTR 180", "Kawasaki Versys 1000",
+      "Honda Shadow 750", "Yamaha Bolt 950", "Suzuki Boulevards", "KTM 390 Duke", "Honda Grom 125",
+      "Yamaha Zuma 125", "Kawasaki Z400", "Suzuki V-Strom 1000", "Honda Rebel 300", "Yamaha FJR1300",
+      "BMW R1250GS", "Ducati Monster 821", "TVS Star HLX", "Haojue NK150", "Yamaha Tracer 9",
+      // Added 30 Damaged / Salvage
+      "White Scooter 125 (Salvage)", "Honda Dio 110 (Damaged)", "Yamaha NMAX 155 (Salvage)", "Honda PCX 150 (Damaged)", "Kymco Agility 125 (Salvage)",
+      "TVS Ntorq 125 (Damaged)", "Suzuki Access 125 (Salvage)", "SYM Fiddle III (Damaged)", "Bajaj Discover 125 (Salvage)", "Hero Splendor Plus (Damaged)",
+      "Honda Shine 125 (Salvage)", "Yamaha YBR 125 (Damaged)", "Suzuki GN125 (Salvage)", "Haojue HJ150 (Damaged)", "Apsonic AP150 (Salvage)",
+      "Daytona 125 (Damaged)", "Lifan 150-9 (Salvage)", "Zongshen ZS150 (Damaged)", "TVS King Deluxe (Salvage)", "Bajaj RE Compact (Damaged)",
+      "Piaggio Ape City (Salvage)", "Honda Wave 110 (Damaged)", "Yamaha Crypton 110 (Salvage)", "Suzuki Smash 115 (Damaged)", "KTM 200 Duke (Salvage)",
+      "Kawasaki Ninja 300 (Damaged)", "Honda CBR250R (Salvage)", "Yamaha R15 V3 (Damaged)", "Bajaj Pulsar 220F (Salvage)", "TVS Apache RTR 160 4V (Damaged)"
     ];
 
     const DAMAGE_NOTES = [
@@ -706,6 +730,7 @@
       "Missing seat & rear fender; clean VIN and rebuildable chassis."
     ];
 
+    // Original 30 + Added 15 = 45 Spare Parts
     const PARTS_ITEMS = [
       "OEM Brake Rotor & Pad Kit", "520 Gold Drive Chain", "Rear Sprocket 45T", "Front Sprocket 15T",
       "Ignition Coil Pack", "CDI Control Unit", "LED Headlight Assembly", "Front Fork Seals Kit",
@@ -714,7 +739,12 @@
       "Master Brake Cylinder", "Stainless Brake Lines", "Air Filter Element", "Oil Filter 6-Pack",
       "Footpeg Bracket Set", "Swingarm Bushings", "Wheel Bearing Kit", "Throttle Cable Assembly",
       "Exhaust Header Gasket", "Battery AGM 12V 9Ah", "Turn Signal Relay", "Steering Stem Bearings",
-      "Mirror Pair Foldable", "Engine Crash Sliders"
+      "Mirror Pair Foldable", "Engine Crash Sliders",
+      // Added 15 Spare Parts
+      "Scooter CVT Drive Belt", "Variator Roller Weight Set", "Scooter Front Apron Panel", "Rear Shock Absorber Pair",
+      "Spark Plug Iridium NGK", "Fuel Pump Module", "Disc Brake Caliper Assembly", "Rear Drum Brake Shoes",
+      "Tubeless Tire 90/90-12", "Tubeless Tire 100/80-17", "Helmet Visor Clear Anti-Fog", "Side Stand & Spring Kit",
+      "Speedometer Drive Cable", "Horn 12V Dual-Tone", "Tail Light LED Lens"
     ];
 
     function buildDefaultItems() {
@@ -738,7 +768,7 @@
         const city = CITIES[(i + 1) % CITIES.length];
         list.push({
           id: id++,
-          title: `${model} (Damaged / Salvage)`,
+          title: model.includes("Damaged") || model.includes("Salvage") ? model : `${model} (Damaged / Salvage)`,
           category: "damaged",
           city,
           price: 9500 + ((i * 1450) % 36000),
@@ -1142,7 +1172,7 @@
     }
 
     function resetDemoCatalog() {
-      if (!confirm("Reset catalog back to the 90 default items (30/30/30) and clear your cart?")) return;
+      if (!confirm("Reset catalog back to the 205 default items (80/80/45) and clear your cart?")) return;
       localStorage.removeItem(ITEMS_STORAGE_KEY);
       localStorage.removeItem("motogh_cart");
       items = [...DEFAULT_ITEMS];
