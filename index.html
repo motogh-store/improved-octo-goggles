@@ -401,12 +401,12 @@
   <section id="shopView">
     <div class="hero">
       <div class="hero-inner">
-        <div class="hero-kicker">Paystack First Checkout • 50 Undamaged • 50 Salvage • 30 Spare Parts</div>
+        <div class="hero-kicker">Paystack First Checkout • 30 Undamaged • 30 Salvage • 30 Spare Parts</div>
         <h1>Search Verified Bikes, Salvage Projects &amp; Spare Parts</h1>
         <p>Pay securely in <strong>GH₵</strong> via Paystack (MTN MoMo, Telecel Cash, cards) before dispatch. If you run into any payment challenge after checkout, use our WhatsApp support desk.</p>
         <div class="hero-stats">
-          <div class="stat"><strong>50 Undamaged</strong>Ready-to-ride &amp; clean imports</div>
-          <div class="stat"><strong>50 Damaged / Salvage</strong>Rebuild &amp; project motorcycles</div>
+          <div class="stat"><strong>30 Undamaged</strong>Ready-to-ride scooters &amp; clean bikes</div>
+          <div class="stat"><strong>30 Damaged / Salvage</strong>Rebuild &amp; project motorcycles</div>
           <div class="stat"><strong>30 Spare Parts</strong>OEM rotors, chains, coils &amp; kits</div>
           <div class="stat">
             <strong>Support WhatsApp</strong>
@@ -435,9 +435,9 @@
 
       <div class="pills-wrap">
         <div class="pills" id="categoryPills">
-          <button type="button" class="pill active" data-cat="all" onclick="pickCategory('all')">All (130)</button>
-          <button type="button" class="pill" data-cat="undamaged" onclick="pickCategory('undamaged')">Undamaged (50)</button>
-          <button type="button" class="pill" data-cat="damaged" onclick="pickCategory('damaged')">Damaged / Salvage (50)</button>
+          <button type="button" class="pill active" data-cat="all" onclick="pickCategory('all')">All (90)</button>
+          <button type="button" class="pill" data-cat="undamaged" onclick="pickCategory('undamaged')">Undamaged (30)</button>
+          <button type="button" class="pill" data-cat="damaged" onclick="pickCategory('damaged')">Damaged / Salvage (30)</button>
           <button type="button" class="pill" data-cat="parts" onclick="pickCategory('parts')">Spare Parts (30)</button>
         </div>
         <div class="result-meta" id="resultMeta">Showing listings</div>
@@ -641,7 +641,7 @@
     const PAYSTACK_PUBLIC_KEY = "pk_live_d2e25547f3d9b05d95c37560caecd90e39e2e534";
     const VERIFY_ENDPOINT = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/verify";
     const WHATSAPP_NUMBER = "15814047620";
-    const ITEMS_STORAGE_KEY = "motogh_items_v4";
+    const ITEMS_STORAGE_KEY = "motogh_items_v5";
     const PAGE_SIZE = 24;
 
     const FREIGHT_RATES = {
@@ -681,16 +681,12 @@
     const CITIES = ["Accra", "Kumasi", "Takoradi", "Tamale"];
 
     const UNDAMAGED_MODELS = [
+      "White Scooter 150cc", "Yamaha NMAX 155", "Honda PCX 160", "Yamaha Aerox 155", "Suzuki Burgman 200",
       "Yamaha MT-03", "Bajaj Boxer BM150", "Honda CB500F", "TVS Apache RTR 200", "Haojue KA150",
       "Suzuki Gixxer SF", "Yamaha R3", "Honda CRF300L", "Kawasaki Ninja 400", "Bajaj Pulsar NS200",
       "Daytona 150", "Apsonic AP150-23", "Yamaha XSR700", "Honda CB190R", "KTM Duke 390",
       "Royal Enfield Classic 350", "TVS Raider 125", "Yamaha Tenere 700", "Honda Africa Twin", "BMW G310GS",
-      "Haojue Lucky 110", "Bajaj CT125X", "Yamaha FZ-S V3", "Suzuki V-Strom 650", "Triumph Trident 660",
-      "Yamaha MT-07", "Honda Rebel 500", "Kawasaki Z650RS", "TVS HLX 150", "Daytona 250",
-      "Yamaha NMAX 155", "Honda PCX 160", "Apsonic Aloba", "Suzuki Burgman 200", "KTM Adventure 390",
-      "Yamaha Tracer 7", "Honda Hornet 750", "Kawasaki Versys 650", "Bajaj Dominar 400", "Royal Enfield Himalayan",
-      "Yamaha Aerox 155", "Honda Transalp 750", "Suzuki Hayabusa", "BMW F850GS", "Yamaha MT-09",
-      "Honda CB650R", "Kawasaki Vulcan S", "TVS Ronin", "Haojue DR160", "Ducati Scrambler"
+      "Haojue Lucky 110", "Bajaj CT125X", "Yamaha FZ-S V3", "Suzuki V-Strom 650", "Triumph Trident 660"
     ];
 
     const DAMAGED_MODELS = [
@@ -699,11 +695,7 @@
       "Yamaha FZ6", "Honda CB500X", "Bajaj Pulsar 180", "Suzuki SV650", "Yamaha XJ6",
       "Honda NC750X", "KTM RC390", "Yamaha MT-03", "Kawasaki KLX230", "Suzuki DR-Z400",
       "Honda CRF450R", "Yamaha YZ250F", "Bajaj Boxer 150X", "Triumph Street Triple", "BMW S1000RR",
-      "Kawasaki Z900", "Honda CB1000R", "Yamaha XSR900", "Suzuki Bandit 650", "KTM 790 Duke",
-      "Honda Transalp 650", "Yamaha WR250R", "Bajaj Avenger 220", "TVS RTR 180", "Kawasaki Versys 1000",
-      "Honda Shadow 750", "Yamaha Bolt 950", "Suzuki Boulevards", "KTM 390 Duke", "Honda Grom 125",
-      "Yamaha Zuma 125", "Kawasaki Z400", "Suzuki V-Strom 1000", "Honda Rebel 300", "Yamaha FJR1300",
-      "BMW R1250GS", "Ducati Monster 821", "TVS Star HLX", "Haojue NK150", "Yamaha Tracer 9"
+      "Kawasaki Z900", "Honda CB1000R", "Yamaha XSR900", "Suzuki Bandit 650", "KTM 790 Duke"
     ];
 
     const DAMAGE_NOTES = [
@@ -1150,7 +1142,7 @@
     }
 
     function resetDemoCatalog() {
-      if (!confirm("Reset catalog back to the 130 default items and clear your cart?")) return;
+      if (!confirm("Reset catalog back to the 90 default items (30/30/30) and clear your cart?")) return;
       localStorage.removeItem(ITEMS_STORAGE_KEY);
       localStorage.removeItem("motogh_cart");
       items = [...DEFAULT_ITEMS];
