@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MotoGH Admin Dashboard</title>
+  <title>MotoGH Private Admin Dashboard</title>
   <style>
     :root {
       --bg: #090b0e;
@@ -25,28 +25,47 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      padding: 20px 16px;
     }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(9, 11, 14, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
     }
-    .header-inner {
-      max-width: 1100px;
-      margin: 0 auto;
+    .head {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 10px;
+      margin-bottom: 14px;
     }
-    .brand { font-weight: 800; font-size: 1.15rem; }
+    h1, h2 { margin: 0; }
     .brand span { color: var(--accent); }
-    button, input {
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .stat strong {
+      display: block;
+      color: var(--text);
+      font-size: 1.15rem;
+    }
+    input, button {
       font: inherit;
       color: var(--text);
       background: var(--panel-2);
@@ -54,208 +73,259 @@
       border-radius: 10px;
       padding: 9px 12px;
     }
+    button { cursor: pointer; }
     button.primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #111;
       font-weight: 800;
-      cursor: pointer;
     }
     button.primary:hover { background: var(--accent-2); }
     button.danger {
       background: rgba(239, 68, 68, 0.16);
       border-color: rgba(239, 68, 68, 0.45);
       color: #fca5a5;
-      cursor: pointer;
     }
-    button.ghost { background: transparent; cursor: pointer; }
-    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .stat {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: var(--muted);
-    }
-    .stat strong { color: var(--text); display: block; font-size: 1.15rem; }
+    button.ghost { background: transparent; }
     .row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 12px;
       padding: 12px 0;
       border-bottom: 1px solid var(--border);
     }
-    .muted { color: var(--muted); font-size: 0.86rem; }
     .status-ok { color: var(--ok); font-weight: 700; }
     .status-warn { color: var(--warn); font-weight: 700; }
     .hidden { display: none !important; }
-    a { text-decoration: none; }
+    a { color: var(--accent); text-decoration: none; }
+    .note-box {
+      background: rgba(249, 115, 22, 0.10);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">Moto<span>GH</span> Admin</div>
-      <div style="display:flex; gap:8px;">
-        <a href="index.html"><button type="button" class="ghost">← Storefront</button></a>
-        <button type="button" class="danger hidden" id="lockBtn" onclick="lockAdmin()">Lock Admin</button>
+  <div class="wrap">
+    <div class="panel">
+      <div class="head">
+        <h1 class="brand">Moto<span>GH</span> Private Admin</h1>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="./index.html"><button type="button" class="ghost">View Storefront</button></a>
+          <button type="button" class="danger hidden" id="lockBtn" onclick="lockAdmin()">Lock</button>
+        </div>
+      </div>
+
+      <div id="loginBox" style="max-width:420px;">
+        <p class="muted">Private page for owner only. Enter your PIN to open the dashboard.</p>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN (1010)" style="flex:1;" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+          <button type="button" class="primary" onclick="unlockAdmin()">Unlock</button>
+        </div>
+        <p id="pinErr" class="muted" style="color:var(--danger); margin:8px 0 0;"></p>
+      </div>
+
+      <div id="dashBox" class="hidden">
+        <div class="note-box">
+          <strong>Important:</strong> Orders listed below are read from this browser's localStorage (<code>motogh_orders</code>). To see orders placed by customers on <em>their</em> phones, check your <strong>Paystack Dashboard</strong> or ask me to connect a shared backend (Firebase / Supabase / Cloudflare Worker).
+        </div>
+
+        <div class="stats">
+          <div class="stat"><strong id="admListings">0</strong>Catalog Listings</div>
+          <div class="stat"><strong id="admOrders">0</strong>Total Orders</div>
+          <div class="stat"><strong id="admRevenue">GH₵ 0</strong>Verified Revenue</div>
+          <div class="stat"><strong id="admPending">0</strong>Pending / Unverified</div>
+        </div>
+
+        <div class="head" style="margin-top:8px;">
+          <h2>Orders &amp; Buyers</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="orderSearch" type="search" placeholder="Search ref, buyer, item..." oninput="renderAdmin()" />
+            <button type="button" onclick="exportOrdersCSV()">Export CSV</button>
+            <button type="button" class="ghost" onclick="renderAdmin()">Refresh</button>
+          </div>
+        </div>
+
+        <div id="ordersList"></div>
       </div>
     </div>
-  </header>
-
-  <main class="container">
-    <section id="loginPanel" class="panel" style="max-width:420px; margin:40px auto;">
-      <h2>Admin Login</h2>
-      <p class="muted">Enter PIN <strong>1010</strong> to manage orders and inventory.</p>
-      <div style="display:flex; gap:8px; margin-top:12px;">
-        <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN" style="flex:1;" onkeydown="if(event.key==='Enter') unlockAdmin()" />
-        <button type="button" class="primary" onclick="unlockAdmin()">Unlock</button>
-      </div>
-      <p id="pinError" class="muted" style="color:var(--danger); margin:10px 0 0;"></p>
-    </section>
-
-    <section id="dashboardPanel" class="panel hidden">
-      <div class="kpi-grid">
-        <div class="stat"><strong id="kpiListings">0</strong>Total Listings</div>
-        <div class="stat"><strong id="kpiOrders">0</strong>Total Orders</div>
-        <div class="stat"><strong id="kpiRevenue">GH₵ 0</strong>Verified Revenue</div>
-        <div class="stat"><strong id="kpiPending">0</strong>Pending / Unverified</div>
-      </div>
-      <div id="ordersList"></div>
-    </section>
-  </main>
+  </div>
 
   <script>
     const ADMIN_PIN = "1010";
     const VERIFY_ENDPOINT = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/verify";
-    const ITEMS_KEY = "motogh_items_v4";
-    const ORDERS_KEY = "motogh_orders";
+    const ITEMS_STORAGE_KEY = "motogh_items_v6";
 
-    let unlocked = sessionStorage.getItem("motogh_admin_unlocked") === "1";
+    let adminUnlocked = sessionStorage.getItem("motogh_admin_unlocked") === "1";
 
-    function loadArr(key) {
+    function loadOrders() {
       try {
-        const d = JSON.parse(localStorage.getItem(key) || "[]");
-        return Array.isArray(d) ? d : [];
+        const parsed = JSON.parse(localStorage.getItem("motogh_orders") || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function loadItems() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(ITEMS_STORAGE_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
       } catch (_) {
         return [];
       }
     }
 
     function saveOrders(orders) {
-      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      localStorage.setItem("motogh_orders", JSON.stringify(orders));
     }
 
-    function escapeHtml(v) {
-      return String(v ?? "").replace(/[&<>"']/g, (c) => ({
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
+      }[ch]));
     }
 
     function unlockAdmin() {
-      if (document.getElementById("pinInput").value.trim() === ADMIN_PIN) {
-        unlocked = true;
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin === ADMIN_PIN) {
+        adminUnlocked = true;
         sessionStorage.setItem("motogh_admin_unlocked", "1");
-        document.getElementById("pinError").textContent = "";
-        render();
+        document.getElementById("pinErr").textContent = "";
+        renderAdmin();
       } else {
-        document.getElementById("pinError").textContent = "Incorrect PIN.";
+        document.getElementById("pinErr").textContent = "Incorrect PIN.";
       }
     }
 
     function lockAdmin() {
-      unlocked = false;
+      adminUnlocked = false;
       sessionStorage.removeItem("motogh_admin_unlocked");
-      render();
+      renderAdmin();
     }
 
-    async function reverifyOrder(i) {
-      const orders = loadArr(ORDERS_KEY);
-      const order = orders[i];
+    function markVerified(idx) {
+      const orders = loadOrders();
+      if (!orders[idx]) return;
+      orders[idx].verified = true;
+      orders[idx].status = "Verified Paid (Admin)";
+      saveOrders(orders);
+      renderAdmin();
+    }
+
+    function deleteOrder(idx) {
+      const orders = loadOrders();
+      if (!orders[idx]) return;
+      if (!confirm(`Delete order ${orders[idx].ref}?`)) return;
+      orders.splice(idx, 1);
+      saveOrders(orders);
+      renderAdmin();
+    }
+
+    async function reverifyOrder(idx) {
+      const orders = loadOrders();
+      const order = orders[idx];
       if (!order) return;
       if (!VERIFY_ENDPOINT || VERIFY_ENDPOINT.includes("YOUR-WORKER-SUBDOMAIN")) {
-        alert("Set VERIFY_ENDPOINT first.");
+        alert("Configure VERIFY_ENDPOINT in admin.html first, or verify manually in your Paystack Dashboard.");
         return;
       }
-      order.status = "Verifying...";
-      saveOrders(orders);
-      render();
       try {
-        const params = new URLSearchParams({ reference: order.ref });
-        if (order.expectedPesewas) params.set("expectedPesewas", String(order.expectedPesewas));
-        const res = await fetch(`${VERIFY_ENDPOINT}?${params.toString()}`);
-        const data = await res.json();
-        order.verified = Boolean(data.verified);
-        order.status = order.verified ? "Verified Paid (GHS)" : `Unverified (${data.status || "check dashboard"})`;
-      } catch (_) {
+        const query = new URLSearchParams({
+          reference: order.ref,
+          expectedPesewas: String(Number(order.expectedPesewas || 0))
+        });
+        const res = await fetch(`${VERIFY_ENDPOINT}?${query.toString()}`);
+        const check = await res.json();
+        order.verified = Boolean(check.verified);
+        order.status = order.verified
+          ? "Verified Paid (GHS)"
+          : `Unverified (${check.status || "check Paystack dashboard"})`;
+      } catch (err) {
+        order.verified = false;
         order.status = "Verification failed";
       }
       saveOrders(orders);
-      render();
+      renderAdmin();
     }
 
-    function render() {
-      document.getElementById("loginPanel").classList.toggle("hidden", unlocked);
-      document.getElementById("dashboardPanel").classList.toggle("hidden", !unlocked);
-      document.getElementById("lockBtn").classList.toggle("hidden", !unlocked);
-      if (!unlocked) return;
+    function exportOrdersCSV() {
+      const orders = loadOrders();
+      const rows = [
+        ["Reference", "Buyer", "Amount (GHS)", "Verified", "Status", "Items"].join(",")
+      ];
+      orders.forEach((o) => {
+        rows.push([
+          `"${String(o.ref || "").replace(/"/g, '""')}"`,
+          `"${String(o.buyer || "").replace(/"/g, '""')}"`,
+          Number(o.amount || 0),
+          o.verified ? "Yes" : "No",
+          `"${String(o.status || "").replace(/"/g, '""')}"`,
+          `"${String((o.items || []).join("; ")).replace(/"/g, '""')}"`
+        ].join(","));
+      });
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "motogh-orders.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
 
-      const items = loadArr(ITEMS_KEY);
-      const orders = loadArr(ORDERS_KEY);
+    function renderAdmin() {
+      document.getElementById("loginBox").classList.toggle("hidden", adminUnlocked);
+      document.getElementById("dashBox").classList.toggle("hidden", !adminUnlocked);
+      document.getElementById("lockBtn").classList.toggle("hidden", !adminUnlocked);
+      if (!adminUnlocked) return;
 
-      document.getElementById("kpiListings").textContent = items.length;
-      document.getElementById("kpiOrders").textContent = orders.length;
-      document.getElementById("kpiRevenue").textContent = `GH₵ ${orders.reduce((s, o) => s + (o.verified ? Number(o.amount || 0) : 0), 0).toLocaleString()}`;
-      document.getElementById("kpiPending").textContent = orders.filter((o) => !o.verified).length;
+      const items = loadItems();
+      const orders = loadOrders();
+      const q = (document.getElementById("orderSearch").value || "").trim().toLowerCase();
 
-      document.getElementById("ordersList").innerHTML = orders.map((o, i) => `
-        <div class="row">
-          <div>
-            <strong>${escapeHtml(o.ref)}</strong><br />
-            <span class="muted">${escapeHtml((o.items || []).join(", "))}</span>
+      const revenue = orders.reduce((s, o) => s + (o.verified ? Number(o.amount || 0) : 0), 0);
+      const pending = orders.filter((o) => !o.verified).length;
+
+      document.getElementById("admListings").textContent = items.length;
+      document.getElementById("admOrders").textContent = orders.length;
+      document.getElementById("admRevenue").textContent = `GH₵ ${revenue.toLocaleString()}`;
+      document.getElementById("admPending").textContent = pending;
+
+      const filtered = orders
+        .map((o, idx) => ({ o, idx }))
+        .filter(({ o }) => {
+          if (!q) return true;
+          return `${o.ref} ${o.buyer} ${(o.items || []).join(" ")} ${o.status}`.toLowerCase().includes(q);
+        });
+
+      const wrap = document.getElementById("ordersList");
+      wrap.innerHTML = filtered.map(({ o, idx }) => {
+        const cls = o.verified ? "status-ok" : "status-warn";
+        return `
+          <div class="row">
+            <div>
+              <strong>${escapeHtml(o.ref)}</strong><br />
+              <span class="muted">Buyer: ${escapeHtml(o.buyer || "Guest")}</span><br />
+              <span class="muted">Items: ${escapeHtml((o.items || []).join(", "))}</span><br />
+              <small class="${cls}">${escapeHtml(o.status || (o.verified ? "Verified" : "Pending"))}</small>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <strong class="${cls}">GH₵ ${Number(o.amount || 0).toLocaleString()}</strong>
+              <button type="button" onclick="markVerified(${idx})">Mark Verified</button>
+              <button type="button" onclick="reverifyOrder(${idx})">Re-verify</button>
+              <button type="button" class="danger" onclick="deleteOrder(${idx})">Delete</button>
+            </div>
           </div>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span class="${o.verified ? "status-ok" : "status-warn"}">GH₵ ${Number(o.amount || 0).toLocaleString()}</span>
-            <button type="button" onclick="markVerified(${i})">Mark Verified</button>
-            <button type="button" onclick="reverifyOrder(${i})">Re-verify</button>
-            <button type="button" class="danger" onclick="deleteOrder(${i})">Delete</button>
-          </div>
-        </div>
-      `).join("") || "<p class='muted'>No orders yet.</p>";
+        `;
+      }).join("") || "<p class='muted'>No orders found in this browser yet.</p>";
     }
 
-    function markVerified(i) {
-      const orders = loadArr(ORDERS_KEY);
-      if (!orders[i]) return;
-      orders[i].verified = true;
-      orders[i].status = "Verified Paid (Admin)";
-      saveOrders(orders);
-      render();
-    }
-
-    function deleteOrder(i) {
-      const orders = loadArr(ORDERS_KEY);
-      if (!orders[i]) return;
-      orders.splice(i, 1);
-      saveOrders(orders);
-      render();
-    }
-
-    render();
+    renderAdmin();
   </script>
 </body>
 </html>
