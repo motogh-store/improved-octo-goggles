@@ -62,7 +62,8 @@
       box-shadow: 0 0 14px var(--accent);
     }
     .brand span { color: var(--accent); }
-    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    nav a { text-decoration: none; }
     button, input, select, textarea {
       font: inherit;
       color: var(--text);
@@ -111,7 +112,7 @@
     }
     .hero h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 4.2vw, 2.5rem); line-height: 1.15; }
     .hero p { margin: 0 0 18px; color: var(--muted); max-width: 70ch; }
-    .hero-stats, .kpi-grid {
+    .hero-stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
@@ -389,7 +390,7 @@
         <button type="button" class="active" data-view="shop" onclick="setView('shop')">Storefront</button>
         <button type="button" data-view="orders" onclick="setView('orders')">Orders (<span id="orderCount">0</span>)</button>
         <button type="button" data-view="seller" onclick="setView('seller')">Seller Add</button>
-        <button type="button" data-view="admin" onclick="setView('admin')">Admin</button>
+        <a href="admin.html"><button type="button">Admin</button></a>
         <button type="button" class="primary" onclick="openCheckoutModal()">Checkout (<span id="cartCount">0</span>)</button>
       </nav>
     </div>
@@ -514,59 +515,6 @@
     </div>
   </section>
 
-  <!-- Admin Dashboard (PIN: 1010) -->
-  <section id="adminView" class="section-panel hidden">
-    <div id="adminLockScreen">
-      <div class="modal-head">
-        <h2>Admin Dashboard Login</h2>
-        <button type="button" class="ghost" onclick="setView('shop')">Back to Storefront</button>
-      </div>
-      <p class="card-note">Enter your Admin PIN to manage orders, verify payments, and edit inventory prices.</p>
-      <div class="summary-box" style="max-width:360px;">
-        <label class="field-label" for="adminPinInput">Admin PIN</label>
-        <div style="display:flex; gap:8px;">
-          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Enter PIN" style="flex:1;" onkeydown="if(event.key==='Enter') unlockAdmin()" />
-          <button type="button" class="primary" onclick="unlockAdmin()">Unlock</button>
-        </div>
-        <p id="adminPinError" class="card-note" style="color:var(--danger); margin-top:8px;"></p>
-      </div>
-    </div>
-
-    <div id="adminPanel" class="hidden">
-      <div class="modal-head">
-        <h2>Admin Dashboard</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="ghost" onclick="resetDemoCatalog()">Reset Demo Data</button>
-          <button type="button" class="danger" onclick="lockAdmin()">Lock Admin</button>
-        </div>
-      </div>
-
-      <div class="kpi-grid" style="margin-bottom:18px;">
-        <div class="stat"><strong id="kpiListings">0</strong>Total Listings</div>
-        <div class="stat"><strong id="kpiOrders">0</strong>Total Orders</div>
-        <div class="stat"><strong id="kpiVerifiedRev">GH₵ 0</strong>Verified Revenue</div>
-        <div class="stat"><strong id="kpiPending">0</strong>Pending / Unverified</div>
-      </div>
-
-      <div class="pills" style="margin-bottom:14px;">
-        <button type="button" class="pill active" id="adminTabOrdersBtn" onclick="switchAdminTab('orders')">Orders Manager</button>
-        <button type="button" class="pill" id="adminTabItemsBtn" onclick="switchAdminTab('items')">Inventory Manager</button>
-      </div>
-
-      <div id="adminOrdersTab">
-        <div id="adminOrdersList"></div>
-      </div>
-
-      <div id="adminItemsTab" class="hidden">
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-          <input id="adminItemSearch" type="search" placeholder="Filter inventory by model, city, or category..." style="flex:1 1 240px;" oninput="renderAdminItems()" />
-          <button type="button" class="primary" onclick="setView('seller')">+ Add New Listing</button>
-        </div>
-        <div id="adminItemsList"></div>
-      </div>
-    </div>
-  </section>
-
   <!-- Listing Detail Modal -->
   <div id="detailModal" class="backdrop hidden" data-backdrop="detailModal">
     <div class="modal">
@@ -659,7 +607,6 @@
     const PAYSTACK_PUBLIC_KEY = "pk_live_d2e25547f3d9b05d95c37560caecd90e39e2e534";
     const VERIFY_ENDPOINT = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/verify";
     const WHATSAPP_NUMBER = "233534970833";
-    const ADMIN_PIN = "1010";
     const ITEMS_STORAGE_KEY = "motogh_items_v4";
     const PAGE_SIZE = 24;
 
@@ -794,7 +741,6 @@
     let activeCategory = "all";
     let currentPage = 1;
     let uploadedPhotoDataUrl = "";
-    let adminUnlocked = sessionStorage.getItem("motogh_admin_unlocked") === "1";
 
     function safeLoad(key, fallback) {
       try {
@@ -876,133 +822,7 @@
       document.getElementById("shopView").classList.toggle("hidden", view !== "shop");
       document.getElementById("ordersView").classList.toggle("hidden", view !== "orders");
       document.getElementById("sellerView").classList.toggle("hidden", view !== "seller");
-      document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
       if (view === "orders") renderOrders();
-      if (view === "admin") renderAdminView();
-    }
-
-    function unlockAdmin() {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      const err = document.getElementById("adminPinError");
-      if (pin === ADMIN_PIN) {
-        adminUnlocked = true;
-        sessionStorage.setItem("motogh_admin_unlocked", "1");
-        err.textContent = "";
-        document.getElementById("adminPinInput").value = "";
-        renderAdminView();
-      } else {
-        err.textContent = "Incorrect PIN. Try again.";
-      }
-    }
-
-    function lockAdmin() {
-      adminUnlocked = false;
-      sessionStorage.removeItem("motogh_admin_unlocked");
-      renderAdminView();
-    }
-
-    function renderAdminView() {
-      document.getElementById("adminLockScreen").classList.toggle("hidden", adminUnlocked);
-      document.getElementById("adminPanel").classList.toggle("hidden", !adminUnlocked);
-      if (!adminUnlocked) return;
-
-      const verifiedRev = orders.reduce((sum, o) => sum + (o.verified ? Number(o.amount || 0) : 0), 0);
-      const pendingCount = orders.filter((o) => !o.verified).length;
-      document.getElementById("kpiListings").textContent = items.length;
-      document.getElementById("kpiOrders").textContent = orders.length;
-      document.getElementById("kpiVerifiedRev").textContent = `GH₵ ${verifiedRev.toLocaleString()}`;
-      document.getElementById("kpiPending").textContent = pendingCount;
-
-      renderAdminOrders();
-      renderAdminItems();
-    }
-
-    function switchAdminTab(tab) {
-      document.getElementById("adminOrdersTab").classList.toggle("hidden", tab !== "orders");
-      document.getElementById("adminItemsTab").classList.toggle("hidden", tab !== "items");
-      document.getElementById("adminTabOrdersBtn").classList.toggle("active", tab === "orders");
-      document.getElementById("adminTabItemsBtn").classList.toggle("active", tab === "items");
-    }
-
-    function renderAdminOrders() {
-      const wrap = document.getElementById("adminOrdersList");
-      wrap.innerHTML = orders.map((o, idx) => {
-        const statusClass = o.verified ? "status-ok" : "status-warn";
-        return `
-          <div class="row">
-            <div>
-              <strong>${escapeHtml(o.ref)}</strong><br />
-              <small class="card-note">${escapeHtml(o.items.join(", "))}</small><br />
-              <small class="card-note">Buyer: ${escapeHtml(o.buyer || "Guest")}</small>
-            </div>
-            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-              <span class="${statusClass}">GH₵ ${Number(o.amount).toLocaleString()} • ${escapeHtml(o.status)}</span>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" onclick="adminMarkVerified(${idx})" style="padding:5px 9px; font-size:0.78rem;">Mark Verified</button>
-                <button type="button" onclick="reverifyOrder(${idx})" style="padding:5px 9px; font-size:0.78rem;">Re-verify</button>
-                <button type="button" class="danger" onclick="adminDeleteOrder(${idx})" style="padding:5px 9px; font-size:0.78rem;">Delete</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("") || "<p class=\"card-note\">No orders recorded yet.</p>";
-    }
-
-    function adminMarkVerified(idx) {
-      if (!orders[idx]) return;
-      orders[idx].verified = true;
-      orders[idx].status = "Verified Paid (Admin confirmed)";
-      saveState();
-      renderAdminView();
-    }
-
-    function adminDeleteOrder(idx) {
-      if (!orders[idx] || !confirm("Delete this order record?")) return;
-      orders.splice(idx, 1);
-      saveState();
-      renderAdminView();
-    }
-
-    function renderAdminItems() {
-      const q = (document.getElementById("adminItemSearch")?.value || "").trim().toLowerCase();
-      const wrap = document.getElementById("adminItemsList");
-      const filtered = items.filter((item) =>
-        !q || `${item.title} ${item.city} ${item.category}`.toLowerCase().includes(q)
-      ).slice(0, 60);
-
-      wrap.innerHTML = filtered.map((item) => `
-        <div class="row">
-          <div>
-            <strong>${escapeHtml(item.title)}</strong><br />
-            <small class="card-note">${escapeHtml(conditionLabel(item.category))} • ${escapeHtml(item.city)}</small>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <input type="number" id="admPrice_${Number(item.id)}" value="${Number(item.price)}" style="width:120px; padding:6px 8px;" />
-            <button type="button" onclick="adminUpdatePrice(${Number(item.id)})" style="padding:6px 10px; font-size:0.8rem;">Save</button>
-            <button type="button" class="danger" onclick="adminDeleteItem(${Number(item.id)})" style="padding:6px 10px; font-size:0.8rem;">Delete</button>
-          </div>
-        </div>
-      `).join("") || "<p class=\"card-note\">No matching listings.</p>";
-    }
-
-    function adminUpdatePrice(id) {
-      const input = document.getElementById(`admPrice_${id}`);
-      const nextPrice = Number(input?.value || 0);
-      const item = items.find((x) => x.id === id);
-      if (!item || nextPrice <= 0) return alert("Enter a valid GH₵ price.");
-      item.price = nextPrice;
-      saveState();
-      renderCatalog();
-      alert(`Updated ${item.title} to GH₵ ${nextPrice.toLocaleString()}`);
-    }
-
-    function adminDeleteItem(id) {
-      const idx = items.findIndex((x) => x.id === id);
-      if (idx === -1 || !confirm("Remove this listing from the storefront?")) return;
-      items.splice(idx, 1);
-      saveState();
-      renderCatalog();
-      renderAdminView();
     }
 
     function pickCategory(cat) {
@@ -1228,7 +1048,6 @@
       saveState();
       renderCatalog();
       renderCart();
-      if (adminUnlocked) renderAdminView();
       setView("shop");
     }
 
@@ -1278,7 +1097,6 @@
       order.status = "Verifying with Paystack...";
       saveState();
       renderOrders();
-      if (adminUnlocked) renderAdminView();
 
       try {
         const check = await verifyOrderReference(order.ref, Number(order.expectedPesewas || 0));
@@ -1292,7 +1110,6 @@
       }
       saveState();
       renderOrders();
-      if (adminUnlocked) renderAdminView();
     }
 
     function payWithPaystack() {
