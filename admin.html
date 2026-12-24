@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotoGH Admin Dashboard</title>
+  <style>
+    :root {
+      --bg: #090b0e;
+      --panel: #12161d;
+      --panel-2: #191f29;
+      --text: #f6f8fb;
+      --muted: #9aa5b4;
+      --accent: #f97316;
+      --accent-2: #ea580c;
+      --border: #262f3d;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 11, 14, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+    .brand span { color: var(--accent); }
+    button, input, select {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    button { cursor: pointer; transition: 0.15s ease; }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111;
+      font-weight: 800;
+    }
+    button.primary:hover { background: var(--accent-2); }
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    button.ghost { background: transparent; }
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-head h2 { margin: 0; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .stat strong { color: var(--text); display: block; font-size: 1.15rem; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .pill.active {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: var(--accent);
+      color: #fdba74;
+      font-weight: 700;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .status-ok { color: var(--ok); font-weight: 700; }
+    .status-warn { color: var(--warn); font-weight: 700; }
+    .hidden { display: none !important; }
+    a { text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        Moto<span>GH</span> Admin
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="index.html"><button type="button" class="ghost">← Back to Storefront</button></a>
+        <button type="button" class="danger hidden" id="lockBtn" onclick="lockAdmin()">Lock Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="loginPanel" class="panel" style="max-width:420px; margin:40px auto;">
+      <h2>Admin Login</h2>
+      <p class="muted">Enter your PIN to manage MotoGH orders, verify payments, and edit inventory prices.</p>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN" style="flex:1;" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+        <button type="button" class="primary" onclick="unlockAdmin()">Unlock</button>
+      </div>
+      <p id="pinError" class="muted" style="color:var(--danger); margin:10px 0 0;"></p>
+    </section>
+
+    <section id="dashboardPanel" class="panel hidden">
+      <div class="panel-head">
+        <h2>Dashboard Overview</h2>
+        <button type="button" class="ghost" onclick="resetCatalogCache()">Reset Storefront Cache</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="stat"><strong id="kpiListings">0</strong>Total Listings</div>
+        <div class="stat"><strong id="kpiOrders">0</strong>Total Orders</div>
+        <div class="stat"><strong id="kpiRevenue">GH₵ 0</strong>Verified Revenue</div>
+        <div class="stat"><strong id="kpiPending">0</strong>Pending / Unverified</div>
+      </div>
+
+      <div class="pills">
+        <button type="button" class="pill active" id="tabOrdersBtn" onclick="switchTab('orders')">Orders Manager</button>
+        <button type="button" class="pill" id="tabItemsBtn" onclick="switchTab('items')">Inventory Manager</button>
+      </div>
+
+      <div id="ordersTab">
+        <div id="ordersList"></div>
+      </div>
+
+      <div id="itemsTab" class="hidden">
+        <input id="itemSearch" type="search" placeholder="Filter by model, city, or category..." style="width:100%; max-width:420px; margin-bottom:12px;" oninput="renderItems()" />
+        <div id="itemsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ADMIN_PIN = "1010";
+    const VERIFY_ENDPOINT = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/verify";
+    const ITEMS_KEY = "motogh_items_v4";
+    const ORDERS_KEY = "motogh_orders";
+
+    let unlocked = sessionStorage.getItem("motogh_admin_unlocked") === "1";
+
+    function loadArray(key) {
+      try {
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    let items = loadArray(ITEMS_KEY);
+    let orders = loadArray(ORDERS_KEY);
+
+    function escapeHtml(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function saveAll() {
+      localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    }
+
+    function unlockAdmin() {
+      const pin = document.getElementById("pinInput").value.trim();
+      const err = document.getElementById("pinError");
+      if (pin === ADMIN_PIN) {
+        unlocked = true;
+        sessionStorage.setItem("motogh_admin_unlocked", "1");
+        err.textContent = "";
+        document.getElementById("pinInput").value = "";
+        render();
+      } else {
+        err.textContent = "Incorrect PIN. Try again.";
+      }
+    }
+
+    function lockAdmin() {
+      unlocked = false;
+      sessionStorage.removeItem("motogh_admin_unlocked");
+      render();
+    }
+
+    function switchTab(tab) {
+      document.getElementById("ordersTab").classList.toggle("hidden", tab !== "orders");
+      document.getElementById("itemsTab").classList.toggle("hidden", tab !== "items");
+      document.getElementById("tabOrdersBtn").classList.toggle("active", tab === "orders");
+      document.getElementById("tabItemsBtn").classList.toggle("active", tab === "items");
+    }
+
+    function render() {
+      document.getElementById("loginPanel").classList.toggle("hidden", unlocked);
+      document.getElementById("dashboardPanel").classList.toggle("hidden", !unlocked);
+      document.getElementById("lockBtn").classList.toggle("hidden", !unlocked);
+      if (!unlocked) return;
+
+      items = loadArray(ITEMS_KEY);
+      orders = loadArray(ORDERS_KEY);
+
+      const revenue = orders.reduce((s, o) => s + (o.verified ? Number(o.amount || 0) : 0), 0);
+      const pending = orders.filter((o) => !o.verified).length;
+
+      document.getElementById("kpiListings").textContent = items.length;
+      document.getElementById("kpiOrders").textContent = orders.length;
+      document.getElementById("kpiRevenue").textContent = `GH₵ ${revenue.toLocaleString()}`;
+      document.getElementById("kpiPending").textContent = pending;
+
+      renderOrders();
+      renderItems();
+    }
+
+    function renderOrders() {
+      const wrap = document.getElementById("ordersList");
+      wrap.innerHTML = orders.map((o, idx) => `
+        <div class="row">
+          <div>
+            <strong>${escapeHtml(o.ref)}</strong><br />
+            <span class="muted">${escapeHtml((o.items || []).join(", "))}</span><br />
+            <span class="muted">Buyer: ${escapeHtml(o.buyer || "Guest")}</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+            <span class="${o.verified ? "status-ok" : "status-warn"}">GH₵ ${Number(o.amount || 0).toLocaleString()} • ${escapeHtml(o.status || "Pending")}</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" onclick="markVerified(${idx})">Mark Verified</button>
+              <button type="button" onclick="reverifyOrder(${idx})">Re-verify</button>
+              <button type="button" class="danger" onclick="deleteOrder(${idx})">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<p class="muted">No orders yet. Open the storefront in this same browser to see orders appear here.</p>`;
+    }
+
+    function markVerified(idx) {
+      if (!orders[idx]) return;
+      orders[idx].verified = true;
+      orders[idx].status = "Verified Paid (Admin confirmed)";
+      saveAll();
+      render();
+    }
+
+    function deleteOrder(idx) {
+      if (!orders[idx] || !confirm("Delete this order record?")) return;
+      orders.splice(idx, 1);
+      saveAll();
+      render();
+    }
+
+    async function reverifyOrder(idx) {
+      const o = orders[idx];
+      if (!o) return;
+      if (!VERIFY_ENDPOINT || VERIFY_ENDPOINT.includes("YOUR-WORKER-SUBDOMAIN")) {
+        alert("Set your Cloudflare Worker URL in VERIFY_ENDPOINT inside admin.html first.");
+        return;
+      }
+      o.status = "Verifying...";
+      saveAll();
+      renderOrders();
+      try {
+        const q = new URLSearchParams({ reference: o.ref });
+        if (o.expectedPesewas) q.set("expectedPesewas", String(o.expectedPesewas));
+        const res = await fetch(`${VERIFY_ENDPOINT}?${q.toString()}`);
+        const data = await res.json();
+        o.verified = Boolean(data.verified);
+        o.status = o.verified ? "Verified Paid (GHS)" : `Unverified (${data.status || "check dashboard"})`;
+      } catch (_) {
+        o.status = "Verification request failed";
+      }
+      saveAll();
+      render();
+    }
+
+    function renderItems() {
+      const q = (document.getElementById("itemSearch").value || "").trim().toLowerCase();
+      const wrap = document.getElementById("itemsList");
+      const filtered = items.filter((item) =>
+        !q || `${item.title} ${item.city} ${item.category}`.toLowerCase().includes(q)
+      ).slice(0, 60);
+
+      wrap.innerHTML = filtered.map((item) => `
+        <div class="row">
+          <div>
+            <strong>${escapeHtml(item.title)}</strong><br />
+            <span class="muted">${escapeHtml(item.category)} • ${escapeHtml(item.city)}</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input type="number" id="price_${Number(item.id)}" value="${Number(item.price)}" style="width:120px;" />
+            <button type="button" onclick="savePrice(${Number(item.id)})">Save</button>
+            <button type="button" class="danger" onclick="deleteItem(${Number(item.id)})">Delete</button>
+          </div>
+        </div>
+      `).join("") || `<p class="muted">No items found in local storage. Open index.html once first so the 130 default items load.</p>`;
+    }
+
+    function savePrice(id) {
+      const val = Number(document.getElementById(`price_${id}`)?.value || 0);
+      const item = items.find((x) => x.id === id);
+      if (!item || val <= 0) return alert("Enter a valid GH₵ price.");
+      item.price = val;
+      saveAll();
+      alert(`Updated ${item.title} to GH₵ ${val.toLocaleString()}`);
+    }
+
+    function deleteItem(id) {
+      const idx = items.findIndex((x) => x.id === id);
+      if (idx === -1 || !confirm("Remove this listing from the storefront?")) return;
+      items.splice(idx, 1);
+      saveAll();
+      render();
+    }
+
+    function resetCatalogCache() {
+      if (!confirm("Clear cached items and cart so index.html reloads the 130 default items?")) return;
+      localStorage.removeItem(ITEMS_KEY);
+      localStorage.removeItem("motogh_cart");
+      items = [];
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
