@@ -392,7 +392,6 @@
         <button type="button" class="active" data-view="shop" onclick="setView('shop')">Storefront</button>
         <button type="button" data-view="orders" onclick="setView('orders')">Orders (<span id="orderCount">0</span>)</button>
         <button type="button" data-view="seller" onclick="setView('seller')">Seller Add</button>
-        <button type="button" data-view="admin" onclick="openAdminTab()">Admin</button>
         <button type="button" class="primary" onclick="openCheckoutModal()">Checkout (<span id="cartCount">0</span>)</button>
       </nav>
     </div>
@@ -517,35 +516,6 @@
     </div>
     <div class="modal-actions">
       <button type="button" class="primary" onclick="addListing()">Publish Listing</button>
-    </div>
-  </section>
-
-  <section id="adminView" class="section-panel hidden">
-    <div class="modal-head">
-      <h2>Admin Dashboard</h2>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="danger hidden" id="adminLockBtn" onclick="lockAdmin()">Lock Admin</button>
-        <button type="button" class="ghost" onclick="setView('shop')">Back to Storefront</button>
-      </div>
-    </div>
-
-    <div id="adminLoginBox" style="max-width:420px;">
-      <p class="card-note">Enter PIN <strong>1010</strong> to view KPIs, verify payments, and manage orders.</p>
-      <div style="display:flex; gap:8px; margin-top:10px;">
-        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Enter PIN (1010)" style="flex:1;" onkeydown="if(event.key==='Enter') unlockAdmin()" />
-        <button type="button" class="primary" onclick="unlockAdmin()">Unlock</button>
-      </div>
-      <p id="adminPinErr" class="card-note" style="color:var(--danger); margin:8px 0 0;"></p>
-    </div>
-
-    <div id="adminDashBox" class="hidden">
-      <div class="hero-stats" style="margin-bottom:14px;">
-        <div class="stat"><strong id="admListings">0</strong>Total Listings</div>
-        <div class="stat"><strong id="admOrders">0</strong>Total Orders</div>
-        <div class="stat"><strong id="admRevenue">GH₵ 0</strong>Verified Revenue</div>
-        <div class="stat"><strong id="admPending">0</strong>Pending / Unverified</div>
-      </div>
-      <div id="adminOrdersList"></div>
     </div>
   </section>
 
@@ -717,7 +687,7 @@
       "White Scooter 125 (Salvage)", "Honda Dio 110 (Damaged)", "Yamaha NMAX 155 (Salvage)", "Honda PCX 150 (Damaged)", "Kymco Agility 125 (Salvage)",
       "TVS Ntorq 125 (Damaged)", "Suzuki Access 125 (Salvage)", "SYM Fiddle III (Damaged)", "Bajaj Discover 125 (Salvage)", "Hero Splendor Plus (Damaged)",
       "Honda Shine 125 (Salvage)", "Yamaha YBR 125 (Damaged)", "Suzuki GN125 (Salvage)", "Haojue HJ150 (Damaged)", "Apsonic AP150 (Salvage)",
-      "Daytona 125 (Damaged)", "Lifan 150-9 (Salvage)", "Zongshen ZS150 (Damaged)", "TVS King Deluxe (Salvage)", "Bajaj RE Compact (Damaged)",
+      "Daytona 125 (Damaged)", "Lifan 150-9 (Salvage)", "Zongshen ZS150 (Damaged)", "TVS King Deluxe (Salvage)", "Bajaj RE Compact (Salvage)",
       "Piaggio Ape City (Salvage)", "Honda Wave 110 (Damaged)", "Yamaha Crypton 110 (Salvage)", "Suzuki Smash 115 (Damaged)", "KTM 200 Duke (Salvage)",
       "Kawasaki Ninja 300 (Damaged)", "Honda CBR250R (Salvage)", "Yamaha R15 V3 (Damaged)", "Bajaj Pulsar 220F (Salvage)", "TVS Apache RTR 160 4V (Damaged)"
     ];
@@ -878,84 +848,7 @@
       document.getElementById("shopView").classList.toggle("hidden", view !== "shop");
       document.getElementById("ordersView").classList.toggle("hidden", view !== "orders");
       document.getElementById("sellerView").classList.toggle("hidden", view !== "seller");
-      document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
       if (view === "orders") renderOrders();
-      if (view === "admin") renderAdmin();
-    }
-
-    const ADMIN_PIN = "1010";
-    let adminUnlocked = sessionStorage.getItem("motogh_admin_unlocked") === "1";
-
-    function openAdminTab() {
-      setView("admin");
-      renderAdmin();
-    }
-
-    function unlockAdmin() {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin === ADMIN_PIN) {
-        adminUnlocked = true;
-        sessionStorage.setItem("motogh_admin_unlocked", "1");
-        document.getElementById("adminPinErr").textContent = "";
-        renderAdmin();
-      } else {
-        document.getElementById("adminPinErr").textContent = "Incorrect PIN.";
-      }
-    }
-
-    function lockAdmin() {
-      adminUnlocked = false;
-      sessionStorage.removeItem("motogh_admin_unlocked");
-      renderAdmin();
-    }
-
-    function renderAdmin() {
-      document.getElementById("adminLoginBox").classList.toggle("hidden", adminUnlocked);
-      document.getElementById("adminDashBox").classList.toggle("hidden", !adminUnlocked);
-      document.getElementById("adminLockBtn").classList.toggle("hidden", !adminUnlocked);
-      if (!adminUnlocked) return;
-
-      const revenue = orders.reduce((s, o) => s + (o.verified ? Number(o.amount || 0) : 0), 0);
-      const pending = orders.filter((o) => !o.verified).length;
-      document.getElementById("admListings").textContent = items.length;
-      document.getElementById("admOrders").textContent = orders.length;
-      document.getElementById("admRevenue").textContent = `GH₵ ${revenue.toLocaleString()}`;
-      document.getElementById("admPending").textContent = pending;
-
-      const wrap = document.getElementById("adminOrdersList");
-      wrap.innerHTML = orders.map((o, idx) => {
-        const statusClass = o.verified ? "status-ok" : "status-warn";
-        return `
-          <div class="row">
-            <div>
-              <strong>${escapeHtml(o.ref)}</strong><br />
-              <small class="card-note">${escapeHtml((o.items || []).join(", "))}</small><br />
-              <small class="card-note">Buyer: ${escapeHtml(o.buyer || "Guest")}</small>
-            </div>
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <span class="${statusClass}">GH₵ ${Number(o.amount || 0).toLocaleString()}</span>
-              <button type="button" onclick="adminMarkVerified(${idx})">Mark Verified</button>
-              <button type="button" onclick="reverifyOrder(${idx})">Re-verify</button>
-              <button type="button" class="danger" onclick="adminDeleteOrder(${idx})">Delete</button>
-            </div>
-          </div>
-        `;
-      }).join("") || "<p class='card-note'>No orders yet.</p>";
-    }
-
-    function adminMarkVerified(idx) {
-      if (!orders[idx]) return;
-      orders[idx].verified = true;
-      orders[idx].status = "Verified Paid (Admin)";
-      saveState();
-      renderAdmin();
-    }
-
-    function adminDeleteOrder(idx) {
-      if (!orders[idx]) return;
-      orders.splice(idx, 1);
-      saveState();
-      renderAdmin();
     }
 
     function pickCategory(cat) {
@@ -1230,7 +1123,6 @@
       order.status = "Verifying with Paystack...";
       saveState();
       renderOrders();
-      if (adminUnlocked) renderAdmin();
 
       try {
         const check = await verifyOrderReference(order.ref, Number(order.expectedPesewas || 0));
@@ -1244,7 +1136,6 @@
       }
       saveState();
       renderOrders();
-      if (adminUnlocked) renderAdmin();
     }
 
     function payWithPaystack() {
