@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotoGH Marketplace — Bikes, Salvage & Spare Parts</title>
+  <script src="https://js.paystack.co/v2/inline.js"></script>
+  <style>
+    :root {
+      --bg: #0e1013;
+      --panel: #171a20;
+      --panel-2: #1f242c;
+      --text: #f3f5f7;
+      --muted: #9aa3b2;
+      --accent: #f97316;
+      --accent-2: #ea580c;
+      --border: #2a303b;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(14, 16, 19, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.02em; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    button, input, select {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    button { cursor: pointer; }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111;
+      font-weight: 700;
+    }
+    button.primary:hover { background: var(--accent-2); }
+    button.active { border-color: var(--accent); color: var(--accent); }
+    .hero {
+      padding: 24px 16px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at top right, rgba(249,115,22,0.18), transparent 55%);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    .hero p { margin: 0; color: var(--muted); max-width: 64ch; }
+    .controls {
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .controls input { flex: 1 1 200px; }
+    .grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      background: var(--panel-2);
+    }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; color: var(--muted); }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.75rem;
+    }
+    .price { font-size: 1.1rem; font-weight: 800; color: var(--accent); }
+    .actions { margin-top: auto; display: flex; gap: 8px; }
+    .actions button { flex: 1; }
+    .drawer, .section-panel {
+      max-width: 820px;
+      margin: 16px auto;
+      padding: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .hidden { display: none; }
+    .row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 12px 0; }
+    .status-ok { color: var(--ok); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Moto<span>GH</span> Marketplace</div>
+    <nav>
+      <button class="active" data-view="shop" onclick="setView('shop')">Storefront</button>
+      <button data-view="orders" onclick="setView('orders')">Orders (<span id="orderCount">0</span>)</button>
+      <button data-view="seller" onclick="setView('seller')">Seller Add</button>
+      <button class="primary" onclick="toggleCart()">Cart (<span id="cartCount">0</span>)</button>
+    </nav>
+  </header>
+
+  <section id="shopView">
+    <div class="hero">
+      <h1>Clean Bikes, Salvage Projects &amp; Spare Parts</h1>
+      <p>Inspect specs, chat on WhatsApp, and check out in GH₵ via Paystack (MTN MoMo, Telecel Cash, cards).</p>
+    </div>
+
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Search model, city, or part..." oninput="renderCatalog()" />
+      <select id="categoryFilter" onchange="renderCatalog()">
+        <option value="all">All Categories</option>
+        <option value="undamaged">Undamaged</option>
+        <option value="damaged">Damaged / Salvage</option>
+        <option value="parts">Spare Parts</option>
+      </select>
+      <select id="cityFilter" onchange="renderCatalog()">
+        <option value="all">All Cities</option>
+        <option value="Kumasi">Kumasi</option>
+        <option value="Accra">Accra</option>
+        <option value="Takoradi">Takoradi</option>
+        <option value="Tamale">Tamale</option>
+      </select>
+    </div>
+
+    <div id="catalogGrid" class="grid"></div>
+  </section>
+
+  <section id="cartDrawer" class="drawer hidden">
+    <h2>Your Order Cart</h2>
+    <div id="cartItems"></div>
+    <div class="row"><strong>Total</strong><strong id="cartTotal">GH₵ 0</strong></div>
+    <div class="form-grid">
+      <input id="buyerName" placeholder="Full name" />
+      <input id="buyerEmail" type="email" placeholder="Email for receipt" />
+      <input id="buyerPhone" placeholder="MoMo / WhatsApp phone" />
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="payWithPaystack()">Pay with Paystack (GH₵)</button>
+      <button onclick="toggleCart()">Close</button>
+    </div>
+  </section>
+
+  <section id="ordersView" class="section-panel hidden">
+    <h2>Order Tracker</h2>
+    <div id="ordersList"></div>
+  </section>
+
+  <section id="sellerView" class="section-panel hidden">
+    <h2>Add Listing (Local Session)</h2>
+    <div class="form-grid">
+      <input id="newTitle" placeholder="Title (e.g. Honda CB190R 2022)" />
+      <select id="newCategory">
+        <option value="undamaged">Undamaged</option>
+        <option value="damaged">Damaged / Salvage</option>
+        <option value="parts">Spare Parts</option>
+      </select>
+      <select id="newCity">
+        <option value="Kumasi">Kumasi</option>
+        <option value="Accra">Accra</option>
+        <option value="Takoradi">Takoradi</option>
+        <option value="Tamale">Tamale</option>
+      </select>
+      <input id="newPrice" type="number" placeholder="Price in GH₵" />
+      <input id="newImg" placeholder="Image URL (https://...)" />
+      <input id="newNote" placeholder="Inspection / repairability note" />
+    </div>
+    <button class="primary" onclick="addListing()">Add to Catalog</button>
+  </section>
+
+  <script>
+    const PAYSTACK_PUBLIC_KEY = "pk_test_replace_with_your_public_key";
+    const WHATSAPP_NUMBER = "233240000000";
+
+    const DEFAULT_ITEMS = [
+      {
+        id: 1,
+        title: "Yamaha MT-03 (Clean Import)",
+        category: "undamaged",
+        city: "Accra",
+        price: 68500,
+        note: "Verified VIN, fresh tires, 9.5/10 inspection report.",
+        img: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=70"
+      },
+      {
+        id: 2,
+        title: "Honda CRF250L Salvage Project",
+        category: "damaged",
+        city: "Kumasi",
+        price: 24000,
+        note: "Repairability 7/10: straight frame, needs fairing & lever.",
+        img: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=70"
+      },
+      {
+        id: 3,
+        title: "Bajaj Boxer BM150 Commuter",
+        category: "undamaged",
+        city: "Tamale",
+        price: 19800,
+        note: "Fleet-ready, low fuel burn, service history included.",
+        img: "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=800&q=70"
+      },
+      {
+        id: 4,
+        title: "OEM Brake Rotor & Pad Kit",
+        category: "parts",
+        city: "Takoradi",
+        price: 1450,
+        note: "Fits mid-size street & dual-sport calipers.",
+        img: "https://images.unsplash.com/photo-1580310614729-ccd69652491d?auto=format&fit=crop&w=800&q=70"
+      }
+    ];
+
+    let items = JSON.parse(localStorage.getItem("motogh_items") || "null") || DEFAULT_ITEMS;
+    let cart = JSON.parse(localStorage.getItem("motogh_cart") || "[]");
+    let orders = JSON.parse(localStorage.getItem("motogh_orders") || "[]");
+
+    function saveState() {
+      localStorage.setItem("motogh_items", JSON.stringify(items));
+      localStorage.setItem("motogh_cart", JSON.stringify(cart));
+      localStorage.setItem("motogh_orders", JSON.stringify(orders));
+      document.getElementById("cartCount").textContent = cart.length;
+      document.getElementById("orderCount").textContent = orders.length;
+    }
+
+    function setView(view) {
+      document.querySelectorAll("nav button[data-view]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+      document.getElementById("shopView").classList.toggle("hidden", view !== "shop");
+      document.getElementById("ordersView").classList.toggle("hidden", view !== "orders");
+      document.getElementById("sellerView").classList.toggle("hidden", view !== "seller");
+      if (view === "orders") renderOrders();
+    }
+
+    function toggleCart() {
+      document.getElementById("cartDrawer").classList.toggle("hidden");
+      renderCart();
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+      const city = document.getElementById("cityFilter").value;
+
+      const filtered = items.filter((item) => {
+        const matchCat = cat === "all" || item.category === cat;
+        const matchCity = city === "all" || item.city === city;
+        const matchText = !q || `${item.title} ${item.city} ${item.note}`.toLowerCase().includes(q);
+        return matchCat && matchCity && matchText;
+      });
+
+      const grid = document.getElementById("catalogGrid");
+      grid.innerHTML = filtered.map((item) => {
+        const waText = encodeURIComponent(`Hi MotoGH, I want details on: ${item.title} (GH₵ ${item.price})`);
+        return `
+          <article class="card">
+            <img src="${item.img}" alt="${item.title}" loading="lazy" />
+            <div class="card-body">
+              <div class="meta">
+                <span class="badge">${item.category}</span>
+                <span>${item.city}</span>
+              </div>
+              <strong>${item.title}</strong>
+              <div class="meta"><span>${item.note}</span></div>
+              <div class="price">GH₵ ${Number(item.price).toLocaleString()}</div>
+              <div class="actions">
+                <button class="primary" onclick="addToCart(${item.id})">Order</button>
+                <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" target="_blank" rel="noopener">
+                  <button type="button">WhatsApp</button>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("") || "<p>No listings match those filters.</p>";
+    }
+
+    function addToCart(id) {
+      const item = items.find((x) => x.id === id);
+      if (!item) return;
+      cart.push(item);
+      saveState();
+      renderCart();
+      document.getElementById("cartDrawer").classList.remove("hidden");
+    }
+
+    function renderCart() {
+      const wrap = document.getElementById("cartItems");
+      const total = cart.reduce((sum, x) => sum + Number(x.price), 0);
+      wrap.innerHTML = cart.map((x, idx) => `
+        <div class="row">
+          <span>${x.title}</span>
+          <span>GH₵ ${Number(x.price).toLocaleString()} <button onclick="removeCart(${idx})">x</button></span>
+        </div>
+      `).join("") || "<p>Cart is empty.</p>";
+      document.getElementById("cartTotal").textContent = `GH₵ ${total.toLocaleString()}`;
+    }
+
+    function removeCart(idx) {
+      cart.splice(idx, 1);
+      saveState();
+      renderCart();
+    }
+
+    function addListing() {
+      const title = document.getElementById("newTitle").value.trim();
+      const price = Number(document.getElementById("newPrice").value);
+      if (!title || !price) return alert("Enter a title and GH₵ price.");
+      items.unshift({
+        id: Date.now(),
+        title,
+        category: document.getElementById("
