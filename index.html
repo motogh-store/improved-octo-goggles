@@ -226,7 +226,6 @@
       border: 1px solid var(--border);
       border-radius: 16px;
     }
-    .hidden { display: none; }
     .row {
       display: flex;
       justify-content: space-between;
@@ -322,6 +321,12 @@
       font-size: 0.85rem;
       text-align: center;
       margin-top: 28px;
+    }
+
+    /* Placed at the end so modals and panels are guaranteed hidden when closed */
+    .hidden,
+    .backdrop.hidden {
+      display: none !important;
     }
   </style>
 </head>
@@ -454,11 +459,11 @@
   </section>
 
   <!-- Listing Detail Modal -->
-  <div id="detailModal" class="backdrop hidden" onclick="backdropClose(event, 'detailModal')">
+  <div id="detailModal" class="backdrop hidden" data-backdrop="detailModal">
     <div class="modal">
       <div class="modal-head">
         <h3 id="detailTitle">Listing Details</h3>
-        <button class="ghost" onclick="closeModal('detailModal')">Close</button>
+        <button type="button" class="ghost" data-close-modal="detailModal">Close</button>
       </div>
       <img id="detailImg" class="modal-img" alt="" />
       <div class="meta" style="margin-bottom: 8px;">
@@ -472,11 +477,11 @@
   </div>
 
   <!-- Paystack-First Order & Buyer Details Modal -->
-  <div id="checkoutModal" class="backdrop hidden" onclick="backdropClose(event, 'checkoutModal')">
+  <div id="checkoutModal" class="backdrop hidden" data-backdrop="checkoutModal">
     <div class="modal">
       <div class="modal-head">
         <h2>Complete Order &amp; Paystack Checkout</h2>
-        <button class="ghost" onclick="closeModal('checkoutModal')">Close</button>
+        <button type="button" class="ghost" data-close-modal="checkoutModal">Close</button>
       </div>
       <div id="cartItems"></div>
       <div class="summary-box">
@@ -520,7 +525,7 @@
         <textarea id="buyerAddress" placeholder="Suburb, landmark, or rider instructions..."></textarea>
       </div>
       <div class="modal-actions">
-        <button class="primary" onclick="payWithPaystack()">Pay Now with Paystack (GH₵)</button>
+        <button type="button" class="primary" onclick="payWithPaystack()">Pay Now with Paystack (GH₵)</button>
         <a href="https://wa.me/233534970833?text=Hi%20MotoGH%20Support%2C%20I%20am%20having%20an%20issue%20completing%20my%20Paystack%20checkout." target="_blank" rel="noopener" style="flex: 1 1 160px; text-decoration: none;">
           <button type="button" style="width: 100%;">Payment Issue? WhatsApp Help</button>
         </a>
@@ -654,9 +659,33 @@
       renderCatalog();
     }
 
-    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
-    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
-    function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+    window.openModal = function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("hidden");
+    };
+    window.closeModal = function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    };
+
+    document.addEventListener("click", (e) => {
+      const closeBtn = e.target.closest("[data-close-modal]");
+      if (closeBtn) {
+        window.closeModal(closeBtn.getAttribute("data-close-modal"));
+        return;
+      }
+      const backdropId = e.target && e.target.getAttribute && e.target.getAttribute("data-backdrop");
+      if (backdropId && e.target === e.currentTarget || (backdropId && e.target.dataset.backdrop === backdropId)) {
+        window.closeModal(backdropId);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        window.closeModal("checkoutModal");
+        window.closeModal("detailModal");
+      }
+    });
 
     function renderCatalog() {
       const notice = document.getElementById("catalogNotice");
@@ -694,7 +723,7 @@
                 <p class="card-note">${escapeHtml(item.note)}</p>
                 <div class="price">GH₵ ${Number(item.price).toLocaleString()}</div>
                 <div class="actions">
-                  <button class="primary" onclick="orderNow(${Number(item.id)})">Order &amp; Pay</button>
+                  <button type="button" class="primary" onclick="orderNow(${Number(item.id)})">Order &amp; Pay</button>
                   <button type="button" onclick="openDetail(${Number(item.id)})">Inspect</button>
                 </div>
               </div>
@@ -721,12 +750,12 @@
       document.getElementById("detailPrice").textContent = `GH₵ ${Number(item.price).toLocaleString()}`;
       document.getElementById("detailNote").textContent = item.note;
       document.getElementById("detailActions").innerHTML = `
-        <button class="primary" onclick="closeModal('detailModal'); orderNow(${item.id});">Order &amp; Pay with Paystack</button>
+        <button type="button" class="primary" onclick="closeModal('detailModal'); orderNow(${item.id});">Order &amp; Pay with Paystack</button>
         <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi MotoGH Support, I have a question about ${item.title}.`)}" target="_blank" rel="noopener" style="flex:1 1 150px; text-decoration:none;">
           <button type="button" style="width:100%;">Support Chat</button>
         </a>
       `;
-      openModal("detailModal");
+      window.openModal("detailModal");
     }
 
     function orderNow(id) {
@@ -735,12 +764,12 @@
       cart.push(item);
       saveState();
       renderCart();
-      openModal("checkoutModal");
+      window.openModal("checkoutModal");
     }
 
     function openCheckoutModal() {
       renderCart();
-      openModal("checkoutModal");
+      window.openModal("checkoutModal");
     }
 
     function renderCart() {
@@ -842,7 +871,7 @@
           cart = [];
           saveState();
           renderCart();
-          closeModal("checkoutModal");
+          window.closeModal("checkoutModal");
           setView("orders");
         },
         onCancel: () => alert("Payment cancelled. If you hit a challenge, use the WhatsApp Help button.")
@@ -870,6 +899,8 @@
       }).join("") || "<p class=\"card-note\">No orders yet.</p>";
     }
 
+    window.closeModal("checkoutModal");
+    window.closeModal("detailModal");
     saveState();
     renderCatalog();
   </script>
