@@ -104,7 +104,8 @@
     }
     .price { font-size: 1.1rem; font-weight: 800; color: var(--accent); }
     .actions { margin-top: auto; display: flex; gap: 8px; }
-    .actions button { flex: 1; }
+    .actions button, .actions a { flex: 1; }
+    .actions a button { width: 100%; }
     .drawer, .section-panel {
       max-width: 820px;
       margin: 16px auto;
@@ -117,6 +118,15 @@
     .row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 12px 0; }
     .status-ok { color: var(--ok); font-weight: 700; }
+    .notice {
+      margin: 0 16px 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
   </style>
 </head>
 <body>
@@ -133,7 +143,7 @@
   <section id="shopView">
     <div class="hero">
       <h1>Clean Bikes, Salvage Projects &amp; Spare Parts</h1>
-      <p>Inspect specs, chat on WhatsApp, and check out in GH₵ via Paystack (MTN MoMo, Telecel Cash, cards).</p>
+      <p>Inspect specs, chat on WhatsApp (+233 53 497 0833), and check out in GH₵ via Paystack (MTN MoMo, Telecel Cash, cards).</p>
     </div>
 
     <div class="controls">
@@ -153,6 +163,7 @@
       </select>
     </div>
 
+    <div id="catalogNotice" class="notice hidden"></div>
     <div id="catalogGrid" class="grid"></div>
   </section>
 
@@ -199,8 +210,11 @@
   </section>
 
   <script>
-    const PAYSTACK_PUBLIC_KEY = "pk_test_replace_with_your_public_key";
-    const WHATSAPP_NUMBER = "233240000000";
+    const PAYSTACK_PUBLIC_KEY = "pk_live_d2e25547f3d9b05d95c37560caecd90e39e2e534";
+    const WHATSAPP_NUMBER = "233534970833";
+    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="800" height="450" fill="#1f242c"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#f97316" font-family="sans-serif" font-size="36" font-weight="700">MotoGH Marketplace</text></svg>'
+    );
 
     const DEFAULT_ITEMS = [
       {
@@ -241,14 +255,33 @@
       }
     ];
 
-    let items = JSON.parse(localStorage.getItem("motogh_items") || "null") || DEFAULT_ITEMS;
+    function safeLoad(key, fallback) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "null");
+        return Array.isArray(parsed) && parsed.length ? parsed : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    let items = safeLoad("motogh_items", DEFAULT_ITEMS);
     let cart = JSON.parse(localStorage.getItem("motogh_cart") || "[]");
     let orders = JSON.parse(localStorage.getItem("motogh_orders") || "[]");
+    if (!Array.isArray(cart)) cart = [];
+    if (!Array.isArray(orders)) orders = [];
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
 
     function saveState() {
-      localStorage.setItem("motogh_items", JSON.stringify(items));
-      localStorage.setItem("motogh_cart", JSON.stringify(cart));
-      localStorage.setItem("motogh_orders", JSON.stringify(orders));
+      try {
+        localStorage.setItem("motogh_items", JSON.stringify(items));
+        localStorage.setItem("motogh_cart", JSON.stringify(cart));
+        localStorage.setItem("motogh_orders", JSON.stringify(orders));
+      } catch (_) {}
       document.getElementById("cartCount").textContent = cart.length;
       document.getElementById("orderCount").textContent = orders.length;
     }
@@ -269,41 +302,49 @@
     }
 
     function renderCatalog() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const cat = document.getElementById("categoryFilter").value;
-      const city = document.getElementById("cityFilter").value;
-
-      const filtered = items.filter((item) => {
-        const matchCat = cat === "all" || item.category === cat;
-        const matchCity = city === "all" || item.city === city;
-        const matchText = !q || `${item.title} ${item.city} ${item.note}`.toLowerCase().includes(q);
-        return matchCat && matchCity && matchText;
-      });
-
+      const notice = document.getElementById("catalogNotice");
       const grid = document.getElementById("catalogGrid");
-      grid.innerHTML = filtered.map((item) => {
-        const waText = encodeURIComponent(`Hi MotoGH, I want details on: ${item.title} (GH₵ ${item.price})`);
-        return `
-          <article class="card">
-            <img src="${item.img}" alt="${item.title}" loading="lazy" />
-            <div class="card-body">
-              <div class="meta">
-                <span class="badge">${item.category}</span>
-                <span>${item.city}</span>
+      try {
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        const cat = document.getElementById("categoryFilter").value;
+        const city = document.getElementById("cityFilter").value;
+
+        const filtered = items.filter((item) => {
+          const matchCat = cat === "all" || item.category === cat;
+          const matchCity = city === "all" || item.city === city;
+          const matchText = !q || `${item.title} ${item.city} ${item.note}`.toLowerCase().includes(q);
+          return matchCat && matchCity && matchText;
+        });
+
+        notice.classList.add("hidden");
+        grid.innerHTML = filtered.map((item) => {
+          const waText = encodeURIComponent(`Hi MotoGH, I want details on: ${item.title} (GH₵ ${item.price})`);
+          const imgSrc = escapeHtml(item.img || FALLBACK_IMG);
+          return `
+            <article class="card">
+              <img src="${imgSrc}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
+              <div class="card-body">
+                <div class="meta">
+                  <span class="badge">${escapeHtml(item.category)}</span>
+                  <span>${escapeHtml(item.city)}</span>
+                </div>
+                <strong>${escapeHtml(item.title)}</strong>
+                <div class="meta"><span>${escapeHtml(item.note)}</span></div>
+                <div class="price">GH₵ ${Number(item.price).toLocaleString()}</div>
+                <div class="actions">
+                  <button class="primary" onclick="addToCart(${Number(item.id)})">Order</button>
+                  <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" target="_blank" rel="noopener">
+                    <button type="button">WhatsApp</button>
+                  </a>
+                </div>
               </div>
-              <strong>${item.title}</strong>
-              <div class="meta"><span>${item.note}</span></div>
-              <div class="price">GH₵ ${Number(item.price).toLocaleString()}</div>
-              <div class="actions">
-                <button class="primary" onclick="addToCart(${item.id})">Order</button>
-                <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" target="_blank" rel="noopener">
-                  <button type="button">WhatsApp</button>
-                </a>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("") || "<p>No listings match those filters.</p>";
+            </article>
+          `;
+        }).join("") || "<p>No listings match those filters.</p>";
+      } catch (err) {
+        notice.textContent = "Catalog render error: " + (err && err.message ? err.message : "Check script.");
+        notice.classList.remove("hidden");
+      }
     }
 
     function addToCart(id) {
@@ -320,7 +361,7 @@
       const total = cart.reduce((sum, x) => sum + Number(x.price), 0);
       wrap.innerHTML = cart.map((x, idx) => `
         <div class="row">
-          <span>${x.title}</span>
+          <span>${escapeHtml(x.title)}</span>
           <span>GH₵ ${Number(x.price).toLocaleString()} <button onclick="removeCart(${idx})">x</button></span>
         </div>
       `).join("") || "<p>Cart is empty.</p>";
@@ -340,4 +381,68 @@
       items.unshift({
         id: Date.now(),
         title,
-        category: document.getElementById("
+        category: document.getElementById("newCategory").value,
+        city: document.getElementById("newCity").value,
+        price,
+        img: document.getElementById("newImg").value.trim() || FALLBACK_IMG,
+        note: document.getElementById("newNote").value.trim() || "Seller-added listing."
+      });
+      saveState();
+      renderCatalog();
+      setView("shop");
+    }
+
+    function payWithPaystack() {
+      if (!cart.length) return alert("Add an item first.");
+      if (typeof PaystackPop === "undefined") return alert("Paystack checkout script failed to load. Check your connection.");
+      const email = document.getElementById("buyerEmail").value.trim() || "buyer@motogh.example";
+      const totalPesewas = cart.reduce((sum, x) => sum + Math.round(Number(x.price) * 100), 0);
+      const ref = "MGH-" + Date.now();
+
+      const popup = new PaystackPop();
+      popup.newTransaction({
+        key: PAYSTACK_PUBLIC_KEY,
+        email,
+        amount: totalPesewas,
+        currency: "GHS",
+        ref,
+        metadata: {
+          custom_fields: [
+            { display_name: "Customer", variable_name: "customer", value: document.getElementById("buyerName").value || "Guest" },
+            { display_name: "Phone", variable_name: "phone", value: document.getElementById("buyerPhone").value || "" }
+          ]
+        },
+        onSuccess: (tx) => {
+          orders.unshift({
+            ref: tx.reference || ref,
+            amount: totalPesewas / 100,
+            status: "Paid (verify in Paystack dashboard before dispatch)",
+            items: cart.map((c) => c.title)
+          });
+          cart = [];
+          saveState();
+          renderCart();
+          setView("orders");
+        },
+        onCancel: () => alert("Payment cancelled.")
+      });
+    }
+
+    function renderOrders() {
+      const wrap = document.getElementById("ordersList");
+      wrap.innerHTML = orders.map((o) => `
+        <div class="row">
+          <div>
+            <strong>${escapeHtml(o.ref)}</strong><br />
+            <small>${escapeHtml(o.items.join(", "))}</small>
+          </div>
+          <div class="status-ok">GH₵ ${Number(o.amount).toLocaleString()} • ${escapeHtml(o.status)}</div>
+        </div>
+      `).join("") || "<p>No orders yet.</p>";
+    }
+
+    saveState();
+    renderCatalog();
+  </script>
+</body>
+</html>
