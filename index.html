@@ -262,6 +262,7 @@
       margin: 12px 0;
     }
     .status-ok { color: var(--ok); font-weight: 700; text-align: right; }
+    .status-warn { color: var(--warn); font-weight: 700; text-align: right; }
     .notice {
       margin: 10px 16px 0;
       padding: 11px 14px;
@@ -564,8 +565,9 @@
 
   <script>
     const PAYSTACK_PUBLIC_KEY = "pk_live_d2e25547f3d9b05d95c37560caecd90e39e2e534";
+    const VERIFY_ENDPOINT = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/verify";
     const WHATSAPP_NUMBER = "233534970833";
-    const ITEMS_STORAGE_KEY = "motogh_items_v3";
+    const ITEMS_STORAGE_KEY = "motogh_items_v4";
     const PAGE_SIZE = 24;
 
     const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -653,7 +655,7 @@
           title: `${model} (Undamaged)`,
           category: "undamaged",
           city,
-          price: 32000 + ((i * 3850) % 118000),
+          price: 55000 + ((i * 4650) % 140000),
           note: "Zero crash history, verified VIN, inspected & ready for GH₵ dispatch.",
           img: PHOTO_POOL.undamaged[i % PHOTO_POOL.undamaged.length]
         });
@@ -931,6 +933,38 @@
       setView("shop");
     }
 
+    async function verifyOrderReference(ref, expectedPesewas = 0) {
+      if (!VERIFY_ENDPOINT || VERIFY_ENDPOINT.includes("YOUR-WORKER-SUBDOMAIN")) {
+        throw new Error("Configure VERIFY_ENDPOINT first");
+      }
+      const query = new URLSearchParams({ reference: ref });
+      if (expectedPesewas) query.set("expectedPesewas", String(expectedPesewas));
+      const res = await fetch(`${VERIFY_ENDPOINT}?${query.toString()}`);
+      if (!res.ok) throw new Error("Verification request failed");
+      return res.json();
+    }
+
+    async function reverifyOrder(idx) {
+      const order = orders[idx];
+      if (!order) return;
+      order.status = "Verifying with Paystack...";
+      saveState();
+      renderOrders();
+
+      try {
+        const check = await verifyOrderReference(order.ref, Number(order.expectedPesewas || 0));
+        order.verified = Boolean(check.verified);
+        order.status = order.verified
+          ? "Verified Paid (GHS)"
+          : `Unverified (${check.status || "check Paystack dashboard"})`;
+      } catch (err) {
+        order.verified = false;
+        order.status = err && err.message ? err.message : "Verification unavailable";
+      }
+      saveState();
+      renderOrders();
+    }
+
     function payWithPaystack() {
       if (!cart.length) return alert("Add at least one item first.");
       const name = document.getElementById("buyerName").value.trim();
@@ -949,6 +983,7 @@
 
       const totalPesewas = cart.reduce((sum, x) => sum + Math.round(Number(x.price) * 100), 0);
       const ref = "MGH-" + Date.now();
+      const orderedTitles = cart.map((c) => c.title);
 
       const popup = new PaystackPop();
       popup.newTransaction({
@@ -966,13 +1001,29 @@
             { display_name: "Notes", variable_name: "notes", value: address }
           ]
         },
-        onSuccess: (tx) => {
+        onSuccess: async (tx) => {
+          const reference = tx.reference || ref;
+          let verified = false;
+          let status = "Pending server verification";
+
+          try {
+            const check = await verifyOrderReference(reference, totalPesewas);
+            verified = Boolean(check.verified);
+            status = verified
+              ? "Verified Paid (GHS)"
+              : `Unverified (${check.status || "check Paystack dashboard"})`;
+          } catch (_) {
+            status = "Paid callback — tap Re-verify before dispatch";
+          }
+
           orders.unshift({
-            ref: tx.reference || ref,
+            ref: reference,
             amount: totalPesewas / 100,
-            status: "Paid (verify in Paystack dashboard before dispatch)",
+            expectedPesewas: totalPesewas,
+            verified,
+            status,
             buyer: `${name} (${phone})`,
-            items: cart.map((c) => c.title)
+            items: orderedTitles
           });
           cart = [];
           saveState();
@@ -986,8 +1037,9 @@
 
     function renderOrders() {
       const wrap = document.getElementById("ordersList");
-      wrap.innerHTML = orders.map((o) => {
+      wrap.innerHTML = orders.map((o, idx) => {
         const helpUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi MotoGH Support, I need help with order ${o.ref}.`)}`;
+        const statusClass = o.verified ? "status-ok" : "status-warn";
         return `
           <div class="row">
             <div>
@@ -995,10 +1047,11 @@
               <small class="card-note">${escapeHtml(o.items.join(", "))}</small><br />
               <small class="card-note">Buyer: ${escapeHtml(o.buyer || "Guest")}</small>
             </div>
-            <div class="status-ok">
+            <div class="${statusClass}">
               GH₵ ${Number(o.amount).toLocaleString()}<br />
               <small>${escapeHtml(o.status)}</small><br />
-              <a href="${helpUrl}" target="_blank" rel="noopener" style="font-size:0.8rem; color:#fdba74;">Need support?</a>
+              <button type="button" onclick="reverifyOrder(${idx})" style="margin-top:6px; padding:5px 9px; font-size:0.78rem;">Re-verify</button>
+              <a href="${helpUrl}" target="_blank" rel="noopener" style="font-size:0.8rem; color:#fdba74; margin-left:8px;">Need support?</a>
             </div>
           </div>
         `;
