@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MotoGH Marketplace — Clean Bikes, Salvage &amp; Spare Parts</title>
+  <title>MotoGH Marketplace — Undamaged &amp; Salvage Motorcycles</title>
   <script src="https://js.paystack.co/v2/inline.js"></script>
   <style>
     :root {
-      --bg: #0b0d10;
-      --panel: #14181f;
-      --panel-2: #1c212b;
-      --text: #f5f7fa;
-      --muted: #9aa4b2;
+      --bg: #090b0e;
+      --panel: #12161d;
+      --panel-2: #191f29;
+      --text: #f6f8fb;
+      --muted: #9aa5b4;
       --accent: #f97316;
       --accent-2: #ea580c;
-      --border: #28303d;
+      --border: #262f3d;
       --ok: #22c55e;
+      --warn: #f59e0b;
+      --clean: #38bdf8;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,16 +25,20 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(11, 13, 16, 0.92);
+      background: rgba(9, 11, 14, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -42,9 +48,9 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       font-weight: 800;
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       letter-spacing: 0.02em;
     }
     .brand-dot {
@@ -52,7 +58,7 @@
       height: 10px;
       border-radius: 999px;
       background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
+      box-shadow: 0 0 14px var(--accent);
     }
     .brand span { color: var(--accent); }
     nav { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -70,67 +76,68 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #111;
-      font-weight: 700;
+      font-weight: 800;
     }
     button.primary:hover { background: var(--accent-2); }
     button.ghost { background: transparent; }
     button.active { border-color: var(--accent); color: var(--accent); }
 
     .hero {
-      padding: 28px 16px 24px;
+      padding: 32px 16px 26px;
       border-bottom: 1px solid var(--border);
       background:
-        radial-gradient(circle at 85% 15%, rgba(249, 115, 22, 0.22), transparent 50%),
-        linear-gradient(180deg, rgba(20, 24, 31, 0.8), var(--bg));
+        radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.24), transparent 50%),
+        radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.10), transparent 45%),
+        linear-gradient(180deg, rgba(18, 22, 29, 0.9), var(--bg));
     }
-    .hero-inner, .container { max-width: 1180px; margin: 0 auto; }
+    .hero-inner, .container { max-width: 1220px; margin: 0 auto; }
     .hero-kicker {
       display: inline-flex;
       gap: 8px;
       align-items: center;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: #fdba74;
       background: rgba(249, 115, 22, 0.12);
       border: 1px solid rgba(249, 115, 22, 0.35);
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
-    .hero h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 4vw, 2.3rem); }
-    .hero p { margin: 0 0 16px; color: var(--muted); max-width: 66ch; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 4.2vw, 2.55rem); line-height: 1.15; }
+    .hero p { margin: 0 0 18px; color: var(--muted); max-width: 68ch; }
     .hero-stats {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 10px;
     }
     .stat {
-      background: var(--panel);
+      background: rgba(18, 22, 29, 0.85);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
       color: var(--muted);
     }
-    .stat strong { color: var(--text); }
+    .stat strong { color: var(--text); display: block; font-size: 0.98rem; }
 
     .controls {
-      padding: 16px 16px 6px;
+      padding: 18px 16px 8px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
     }
-    .controls input { flex: 1 1 240px; }
+    .controls input { flex: 1 1 250px; }
     .pills {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      padding: 8px 16px 4px;
+      padding: 8px 16px 6px;
     }
     .pill {
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       background: var(--panel);
       border: 1px solid var(--border);
     }
@@ -138,23 +145,23 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: var(--accent);
       color: #fdba74;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .grid {
-      padding: 14px 16px 36px;
+      padding: 14px 16px 40px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 20px;
     }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
     }
     .card-media {
       position: relative;
@@ -169,12 +176,14 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.25s ease;
     }
+    .card-media:hover img { transform: scale(1.03); }
     .card-body {
-      padding: 14px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
       flex: 1;
     }
     .meta {
@@ -186,34 +195,36 @@
       color: var(--muted);
     }
     .badge {
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
       font-size: 0.74rem;
-      text-transform: capitalize;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--border);
     }
-    .card-title { font-size: 1.04rem; font-weight: 700; margin: 0; }
+    .badge.undamaged { color: var(--clean); border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
+    .badge.damaged { color: var(--warn); border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); }
+    .badge.parts { color: var(--ok); border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12); }
+    .card-title { font-size: 1.06rem; font-weight: 700; margin: 0; }
     .card-note { color: var(--muted); font-size: 0.88rem; margin: 0; }
-    .price { font-size: 1.2rem; font-weight: 800; color: var(--accent); margin-top: 2px; }
+    .price { font-size: 1.24rem; font-weight: 800; color: var(--accent); margin-top: 2px; }
     .actions {
       margin-top: auto;
-      padding-top: 6px;
+      padding-top: 8px;
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
+      grid-template-columns: 1.4fr 1fr;
       gap: 8px;
     }
-    .actions a { text-decoration: none; }
-    .actions a button, .actions button { width: 100%; }
+    .actions button { width: 100%; }
 
     .section-panel {
-      max-width: 900px;
-      margin: 20px auto;
-      padding: 18px;
+      max-width: 920px;
+      margin: 22px auto;
+      padding: 20px;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
     }
     .hidden { display: none; }
     .row {
@@ -221,19 +232,19 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 10px 0;
+      padding: 11px 0;
       border-bottom: 1px solid var(--border);
     }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 11px;
       margin: 12px 0;
     }
     .status-ok { color: var(--ok); font-weight: 700; text-align: right; }
     .notice {
       margin: 10px 16px 0;
-      padding: 10px 12px;
+      padding: 11px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--panel);
@@ -241,13 +252,12 @@
       font-size: 0.88rem;
     }
 
-    /* Modals / Drawers */
     .backdrop {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -256,14 +266,14 @@
     }
     .modal {
       width: 100%;
-      max-width: 620px;
+      max-width: 640px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
     .modal-head {
       display: flex;
@@ -285,52 +295,70 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 12px 14px;
       margin: 12px 0;
     }
     .field-label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .modal-actions button { flex: 1 1 150px; }
+    .modal-actions button { flex: 1 1 160px; }
+
+    .support-bar {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .support-bar a { text-decoration: none; }
     footer {
       border-top: 1px solid var(--border);
-      padding: 20px 16px;
+      padding: 22px 16px;
       color: var(--muted);
       font-size: 0.85rem;
       text-align: center;
+      margin-top: 28px;
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <span class="brand-dot"></span>
-      Moto<span>GH</span> Marketplace
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        Moto<span>GH</span> Marketplace
+      </div>
+      <nav>
+        <button class="active" data-view="shop" onclick="setView('shop')">Storefront</button>
+        <button data-view="orders" onclick="setView('orders')">Orders (<span id="orderCount">0</span>)</button>
+        <button data-view="seller" onclick="setView('seller')">Seller Add</button>
+        <button class="primary" onclick="openCheckoutModal()">Checkout (<span id="cartCount">0</span>)</button>
+      </nav>
     </div>
-    <nav>
-      <button class="active" data-view="shop" onclick="setView('shop')">Storefront</button>
-      <button data-view="orders" onclick="setView('orders')">Orders (<span id="orderCount">0</span>)</button>
-      <button data-view="seller" onclick="setView('seller')">Seller Add</button>
-      <button class="primary" onclick="openCheckoutModal()">Cart (<span id="cartCount">0</span>)</button>
-    </nav>
   </header>
 
   <section id="shopView">
     <div class="hero">
       <div class="hero-inner">
-        <div class="hero-kicker">Ghana Motorcycle &amp; Parts Desk • Kumasi • Accra • Takoradi • Tamale</div>
-        <h1>Clean Bikes, Salvage Projects &amp; Spare Parts</h1>
-        <p>Browse verified imports, repairable salvage builds, and OEM parts. Tap <strong>Order</strong> to enter your delivery &amp; MoMo details, or chat directly on WhatsApp.</p>
+        <div class="hero-kicker">Paystack First Checkout • Undamaged, Salvage &amp; Parts • Ghana</div>
+        <h1>Verified Bikes, Salvage Projects &amp; Spare Parts</h1>
+        <p>Complete your order securely in <strong>GH₵</strong> via Paystack (MTN MoMo, Telecel Cash, cards). Need help after checkout or have a challenge with a payment? Use our WhatsApp support desk below.</p>
         <div class="hero-stats">
-          <div class="stat"><strong>GH₵</strong> Direct Checkout</div>
-          <div class="stat"><strong>WhatsApp:</strong> +233 53 497 0833</div>
-          <div class="stat"><strong>Paystack:</strong> MTN MoMo, Telecel Cash &amp; Cards</div>
+          <div class="stat"><strong>Undamaged Stock</strong>Ready-to-ride &amp; clean imports</div>
+          <div class="stat"><strong>Damaged / Salvage</strong>Discounted project &amp; rebuild bikes</div>
+          <div class="stat"><strong>Paystack GHS</strong>Direct checkout before dispatch</div>
+          <div class="stat"><strong>Post-Order Support</strong>+233 53 497 0833</div>
         </div>
       </div>
     </div>
 
     <div class="container">
       <div class="controls">
-        <input id="searchInput" type="search" placeholder="Search model, city, VIN note, or part..." oninput="renderCatalog()" />
+        <input id="searchInput" type="search" placeholder="Search model, city, condition, or part..." oninput="renderCatalog()" />
         <select id="cityFilter" onchange="renderCatalog()">
           <option value="all">All Cities</option>
           <option value="Kumasi">Kumasi</option>
@@ -346,20 +374,30 @@
       </div>
 
       <div class="pills" id="categoryPills">
-        <button class="pill active" data-cat="all" onclick="pickCategory('all')">All Listings</button>
-        <button class="pill" data-cat="undamaged" onclick="pickCategory('undamaged')">Undamaged</button>
+        <button class="pill active" data-cat="all" onclick="pickCategory('all')">All Inventory</button>
+        <button class="pill" data-cat="undamaged" onclick="pickCategory('undamaged')">Undamaged Bikes</button>
         <button class="pill" data-cat="damaged" onclick="pickCategory('damaged')">Damaged / Salvage</button>
         <button class="pill" data-cat="parts" onclick="pickCategory('parts')">Spare Parts</button>
       </div>
 
       <div id="catalogNotice" class="notice hidden"></div>
       <div id="catalogGrid" class="grid"></div>
+
+      <div class="support-bar">
+        <div>
+          <strong>Facing a payment challenge or need post-checkout help?</strong><br />
+          <small class="card-note">Pay via Paystack first, then contact WhatsApp support with your order reference if you need assistance.</small>
+        </div>
+        <a href="https://wa.me/233534970833?text=Hi%20MotoGH%20Support%2C%20I%20need%20help%20with%20my%20order." target="_blank" rel="noopener">
+          <button type="button">WhatsApp Support</button>
+        </a>
+      </div>
     </div>
   </section>
 
   <section id="ordersView" class="section-panel hidden">
     <div class="modal-head">
-      <h2>Order &amp; Reservation Tracker</h2>
+      <h2>Order &amp; Payment Tracker</h2>
       <button class="ghost" onclick="setView('shop')">Back to Storefront</button>
     </div>
     <div id="ordersList"></div>
@@ -377,7 +415,7 @@
         <input id="newTitle" placeholder="e.g. Honda CB190R 2022" />
       </div>
       <div>
-        <label class="field-label" for="newCategory">Category</label>
+        <label class="field-label" for="newCategory">Condition / Category</label>
         <select id="newCategory">
           <option value="undamaged">Undamaged</option>
           <option value="damaged">Damaged / Salvage</option>
@@ -407,8 +445,8 @@
       </div>
     </div>
     <div>
-      <label class="field-label" for="newNote">Inspection / Repairability / Specs Note</label>
-      <textarea id="newNote" placeholder="Engine health, papers, frame status, included spares..."></textarea>
+      <label class="field-label" for="newNote">Inspection / Damage / Specs Note</label>
+      <textarea id="newNote" placeholder="Engine health, papers, damage details, included spares..."></textarea>
     </div>
     <div class="modal-actions">
       <button class="primary" onclick="addListing()">Publish Listing</button>
@@ -433,17 +471,17 @@
     </div>
   </div>
 
-  <!-- Order & Buyer Details Modal -->
+  <!-- Paystack-First Order & Buyer Details Modal -->
   <div id="checkoutModal" class="backdrop hidden" onclick="backdropClose(event, 'checkoutModal')">
     <div class="modal">
       <div class="modal-head">
-        <h2>Order &amp; Buyer Details</h2>
+        <h2>Complete Order &amp; Paystack Checkout</h2>
         <button class="ghost" onclick="closeModal('checkoutModal')">Close</button>
       </div>
       <div id="cartItems"></div>
       <div class="summary-box">
         <div class="row" style="border-bottom: none; padding: 0;">
-          <strong>Total Payable</strong>
+          <strong>Total Payable (GH₵)</strong>
           <strong class="price" id="cartTotal">GH₵ 0</strong>
         </div>
       </div>
@@ -457,7 +495,7 @@
           <input id="buyerEmail" type="email" placeholder="buyer@example.com" required />
         </div>
         <div>
-          <label class="field-label" for="buyerPhone">MoMo / WhatsApp Number *</label>
+          <label class="field-label" for="buyerPhone">MoMo / Phone Number *</label>
           <input id="buyerPhone" placeholder="053 497 0833" required />
         </div>
         <div>
@@ -479,61 +517,81 @@
       </div>
       <div>
         <label class="field-label" for="buyerAddress">Landmark / Delivery Notes</label>
-        <textarea id="buyerAddress" placeholder="Suburb, landmark, preferred inspection time, or rider notes..."></textarea>
+        <textarea id="buyerAddress" placeholder="Suburb, landmark, or rider instructions..."></textarea>
       </div>
       <div class="modal-actions">
-        <button class="primary" onclick="payWithPaystack()">Pay with Paystack (GH₵)</button>
-        <button type="button" onclick="reserveOnWhatsApp()">Submit &amp; Confirm on WhatsApp</button>
+        <button class="primary" onclick="payWithPaystack()">Pay Now with Paystack (GH₵)</button>
+        <a href="https://wa.me/233534970833?text=Hi%20MotoGH%20Support%2C%20I%20am%20having%20an%20issue%20completing%20my%20Paystack%20checkout." target="_blank" rel="noopener" style="flex: 1 1 160px; text-decoration: none;">
+          <button type="button" style="width: 100%;">Payment Issue? WhatsApp Help</button>
+        </a>
       </div>
     </div>
   </div>
 
   <footer>
-    MotoGH Marketplace • WhatsApp: +233 53 497 0833 • Always verify Paystack payment references in your dashboard before dispatch.
+    MotoGH Marketplace • Paystack GHS Checkout • Support WhatsApp: +233 53 497 0833 • Always verify payments in your Paystack dashboard before dispatch.
   </footer>
 
   <script>
     const PAYSTACK_PUBLIC_KEY = "pk_live_d2e25547f3d9b05d95c37560caecd90e39e2e534";
     const WHATSAPP_NUMBER = "233534970833";
     const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600"><rect width="960" height="600" fill="#1c212b"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#f97316" font-family="sans-serif" font-size="44" font-weight="800">MotoGH Marketplace</text><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#9aa4b2" font-family="sans-serif" font-size="24">Bikes • Salvage • Spare Parts</text></svg>'
+      '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600"><rect width="960" height="600" fill="#191f29"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#f97316" font-family="sans-serif" font-size="44" font-weight="800">MotoGH Marketplace</text><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#9aa5b4" font-family="sans-serif" font-size="24">Undamaged • Salvage • Spare Parts</text></svg>'
     );
 
     const DEFAULT_ITEMS = [
       {
         id: 1,
-        title: "Yamaha MT-03 (Clean Import)",
+        title: "Yamaha MT-03 (Undamaged Clean Import)",
         category: "undamaged",
         city: "Accra",
         price: 68500,
-        note: "Verified VIN, fresh tires, 9.5/10 inspection report, customs docs ready.",
+        note: "Zero crash history, verified VIN, fresh tires, customs papers ready.",
         img: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1200&q=80"
       },
       {
         id: 2,
-        title: "Honda CRF250L Salvage Project",
-        category: "damaged",
-        city: "Kumasi",
-        price: 24000,
-        note: "Repairability 7/10: straight frame, strong engine, needs fairing & brake lever.",
-        img: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1200&q=80"
-      },
-      {
-        id: 3,
-        title: "Bajaj Boxer BM150 Commuter",
+        title: "Bajaj Boxer BM150 (Undamaged Fleet Ready)",
         category: "undamaged",
         city: "Tamale",
         price: 19800,
-        note: "Fleet-ready, low fuel burn, full service log included.",
+        note: "Clean body, low fuel burn, full service log, ready for immediate work.",
         img: "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=1200&q=80"
       },
       {
+        id: 3,
+        title: "Honda CB500F (Undamaged Showroom Spec)",
+        category: "undamaged",
+        city: "Kumasi",
+        price: 84000,
+        note: "Mint paintwork, ABS brakes, 9.5/10 inspection score.",
+        img: "https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
         id: 4,
+        title: "Honda CRF250L (Damaged / Salvage Rebuild)",
+        category: "damaged",
+        city: "Kumasi",
+        price: 24000,
+        note: "Front fairing & lever damaged; straight frame and strong engine.",
+        img: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: 5,
+        title: "Kawasaki Z650 (Damaged Side Cover / Project)",
+        category: "damaged",
+        city: "Accra",
+        price: 36500,
+        note: "Left tank dent & mirror missing; ideal salvage/rebuild deal.",
+        img: "https://images.unsplash.com/photo-1615172282427-9a57ef2d142e?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        id: 6,
         title: "OEM Brake Rotor & Pad Kit",
         category: "parts",
         city: "Takoradi",
         price: 1450,
-        note: "Fits mid-size street & dual-sport calipers. Sealed replacement kit.",
+        note: "Sealed replacement rotor and pads for street & dual-sport calipers.",
         img: "https://images.unsplash.com/photo-1580310614729-ccd69652491d?auto=format&fit=crop&w=1200&q=80"
       }
     ];
@@ -560,6 +618,12 @@
       return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[ch]));
+    }
+
+    function conditionLabel(cat) {
+      if (cat === "undamaged") return "Undamaged";
+      if (cat === "damaged") return "Damaged / Salvage";
+      return "Spare Parts";
     }
 
     function saveState() {
@@ -605,7 +669,7 @@
         let filtered = items.filter((item) => {
           const matchCat = activeCategory === "all" || item.category === activeCategory;
           const matchCity = city === "all" || item.city === city;
-          const matchText = !q || `${item.title} ${item.city} ${item.note}`.toLowerCase().includes(q);
+          const matchText = !q || `${item.title} ${item.city} ${item.note} ${item.category}`.toLowerCase().includes(q);
           return matchCat && matchCity && matchText;
         });
 
@@ -614,8 +678,8 @@
 
         notice.classList.add("hidden");
         grid.innerHTML = filtered.map((item) => {
-          const waText = encodeURIComponent(`Hi MotoGH, I want details on: ${item.title} (GH₵ ${Number(item.price).toLocaleString()})`);
           const imgSrc = escapeHtml(item.img || FALLBACK_IMG);
+          const badgeClass = ["undamaged", "damaged", "parts"].includes(item.category) ? item.category : "parts";
           return `
             <article class="card">
               <div class="card-media" onclick="openDetail(${Number(item.id)})">
@@ -623,18 +687,15 @@
               </div>
               <div class="card-body">
                 <div class="meta">
-                  <span class="badge">${escapeHtml(item.category)}</span>
+                  <span class="badge ${badgeClass}">${escapeHtml(conditionLabel(item.category))}</span>
                   <span>${escapeHtml(item.city)}</span>
                 </div>
                 <h3 class="card-title">${escapeHtml(item.title)}</h3>
                 <p class="card-note">${escapeHtml(item.note)}</p>
                 <div class="price">GH₵ ${Number(item.price).toLocaleString()}</div>
                 <div class="actions">
-                  <button class="primary" onclick="orderNow(${Number(item.id)})">Order</button>
-                  <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" target="_blank" rel="noopener">
-                    <button type="button">WhatsApp</button>
-                  </a>
-                  <button type="button" onclick="openDetail(${Number(item.id)})">Specs</button>
+                  <button class="primary" onclick="orderNow(${Number(item.id)})">Order &amp; Pay</button>
+                  <button type="button" onclick="openDetail(${Number(item.id)})">Inspect</button>
                 </div>
               </div>
             </article>
@@ -653,15 +714,16 @@
       const img = document.getElementById("detailImg");
       img.src = item.img || FALLBACK_IMG;
       img.onerror = () => { img.onerror = null; img.src = FALLBACK_IMG; };
-      document.getElementById("detailCat").textContent = item.category;
+      const badge = document.getElementById("detailCat");
+      badge.textContent = conditionLabel(item.category);
+      badge.className = "badge " + (["undamaged", "damaged", "parts"].includes(item.category) ? item.category : "parts");
       document.getElementById("detailCity").textContent = item.city;
       document.getElementById("detailPrice").textContent = `GH₵ ${Number(item.price).toLocaleString()}`;
       document.getElementById("detailNote").textContent = item.note;
-      const waText = encodeURIComponent(`Hi MotoGH, I'm inspecting: ${item.title} (GH₵ ${Number(item.price).toLocaleString()}) in ${item.city}.`);
       document.getElementById("detailActions").innerHTML = `
-        <button class="primary" onclick="closeModal('detailModal'); orderNow(${item.id});">Order This Item</button>
-        <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" target="_blank" rel="noopener">
-          <button type="button">Ask on WhatsApp</button>
+        <button class="primary" onclick="closeModal('detailModal'); orderNow(${item.id});">Order &amp; Pay with Paystack</button>
+        <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi MotoGH Support, I have a question about ${item.title}.`)}" target="_blank" rel="noopener" style="flex:1 1 150px; text-decoration:none;">
+          <button type="button" style="width:100%;">Support Chat</button>
         </a>
       `;
       openModal("detailModal");
@@ -688,14 +750,14 @@
         <div class="row">
           <div>
             <strong>${escapeHtml(x.title)}</strong><br />
-            <small class="card-note">${escapeHtml(x.city)} • ${escapeHtml(x.category)}</small>
+            <small class="card-note">${escapeHtml(x.city)} • ${escapeHtml(conditionLabel(x.category))}</small>
           </div>
           <div>
             <strong>GH₵ ${Number(x.price).toLocaleString()}</strong>
             <button type="button" onclick="removeCart(${idx})" style="margin-left:8px;">Remove</button>
           </div>
         </div>
-      `).join("") || "<p class=\"card-note\">Your cart is empty. Tap Order on any listing to begin.</p>";
+      `).join("") || "<p class=\"card-note\">Your checkout list is empty. Tap Order &amp; Pay on any listing.</p>";
       document.getElementById("cartTotal").textContent = `GH₵ ${total.toLocaleString()}`;
     }
 
@@ -705,60 +767,11 @@
       renderCart();
     }
 
-    function getBuyerDetails() {
-      const name = document.getElementById("buyerName").value.trim();
-      const email = document.getElementById("buyerEmail").value.trim();
-      const phone = document.getElementById("buyerPhone").value.trim();
-      const city = document.getElementById("buyerCity").value;
-      const fulfillment = document.getElementById("fulfillmentType").value;
-      const address = document.getElementById("buyerAddress").value.trim();
-      return { name, email, phone, city, fulfillment, address };
-    }
-
-    function validateBuyer(b) {
-      if (!cart.length) { alert("Add at least one item first."); return false; }
-      if (!b.name || !b.phone) { alert("Please enter your full name and MoMo/WhatsApp number."); return false; }
-      return true;
-    }
-
-    function reserveOnWhatsApp() {
-      const b = getBuyerDetails();
-      if (!validateBuyer(b)) return;
-      const total = cart.reduce((sum, x) => sum + Number(x.price), 0);
-      const listText = cart.map((x) => `- ${x.title} (GH₵ ${Number(x.price).toLocaleString()})`).join("\n");
-      const msg = [
-        "New MotoGH Order Reservation:",
-        listText,
-        `Total: GH₵ ${total.toLocaleString()}`,
-        `Buyer: ${b.name}`,
-        `Phone: ${b.phone}`,
-        `Email: ${b.email || "N/A"}`,
-        `City: ${b.city} (${b.fulfillment})`,
-        `Notes: ${b.address || "None"}`
-      ].join("\n");
-
-      orders.unshift({
-        ref: "WA-" + Date.now(),
-        amount: total,
-        status: "Reserved via WhatsApp",
-        buyer: `${b.name} (${b.phone})`,
-        items: cart.map((c) => c.title)
-      });
-      cart = [];
-      saveState();
-      renderCart();
-      closeModal("checkoutModal");
-      setView("orders");
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-    }
-
     function handlePhotoUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        uploadedPhotoDataUrl = String(reader.result || "");
-      };
+      reader.onload = () => { uploadedPhotoDataUrl = String(reader.result || ""); };
       reader.readAsDataURL(file);
     }
 
@@ -784,10 +797,20 @@
     }
 
     function payWithPaystack() {
-      const b = getBuyerDetails();
-      if (!validateBuyer(b)) return;
-      if (!b.email) return alert("Enter an email address for your Paystack receipt.");
-      if (typeof PaystackPop === "undefined") return alert("Paystack checkout script failed to load. Check your connection.");
+      if (!cart.length) return alert("Add at least one item first.");
+      const name = document.getElementById("buyerName").value.trim();
+      const email = document.getElementById("buyerEmail").value.trim();
+      const phone = document.getElementById("buyerPhone").value.trim();
+      const city = document.getElementById("buyerCity").value;
+      const fulfillment = document.getElementById("fulfillmentType").value;
+      const address = document.getElementById("buyerAddress").value.trim();
+
+      if (!name || !email || !phone) {
+        return alert("Please enter your full name, email, and MoMo/phone number before paying.");
+      }
+      if (typeof PaystackPop === "undefined") {
+        return alert("Paystack checkout script failed to load. Check your connection.");
+      }
 
       const totalPesewas = cart.reduce((sum, x) => sum + Math.round(Number(x.price) * 100), 0);
       const ref = "MGH-" + Date.now();
@@ -795,17 +818,17 @@
       const popup = new PaystackPop();
       popup.newTransaction({
         key: PAYSTACK_PUBLIC_KEY,
-        email: b.email,
+        email,
         amount: totalPesewas,
         currency: "GHS",
         ref,
         metadata: {
           custom_fields: [
-            { display_name: "Customer", variable_name: "customer", value: b.name },
-            { display_name: "Phone", variable_name: "phone", value: b.phone },
-            { display_name: "City", variable_name: "city", value: b.city },
-            { display_name: "Fulfillment", variable_name: "fulfillment", value: b.fulfillment },
-            { display_name: "Notes", variable_name: "notes", value: b.address }
+            { display_name: "Customer", variable_name: "customer", value: name },
+            { display_name: "Phone", variable_name: "phone", value: phone },
+            { display_name: "City", variable_name: "city", value: city },
+            { display_name: "Fulfillment", variable_name: "fulfillment", value: fulfillment },
+            { display_name: "Notes", variable_name: "notes", value: address }
           ]
         },
         onSuccess: (tx) => {
@@ -813,7 +836,7 @@
             ref: tx.reference || ref,
             amount: totalPesewas / 100,
             status: "Paid (verify in Paystack dashboard before dispatch)",
-            buyer: `${b.name} (${b.phone})`,
+            buyer: `${name} (${phone})`,
             items: cart.map((c) => c.title)
           });
           cart = [];
@@ -822,22 +845,29 @@
           closeModal("checkoutModal");
           setView("orders");
         },
-        onCancel: () => alert("Payment cancelled.")
+        onCancel: () => alert("Payment cancelled. If you hit a challenge, use the WhatsApp Help button.")
       });
     }
 
     function renderOrders() {
       const wrap = document.getElementById("ordersList");
-      wrap.innerHTML = orders.map((o) => `
-        <div class="row">
-          <div>
-            <strong>${escapeHtml(o.ref)}</strong><br />
-            <small class="card-note">${escapeHtml(o.items.join(", "))}</small><br />
-            <small class="card-note">Buyer: ${escapeHtml(o.buyer || "Guest")}</small>
+      wrap.innerHTML = orders.map((o) => {
+        const helpUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi MotoGH Support, I need help with order ${o.ref}.`)}`;
+        return `
+          <div class="row">
+            <div>
+              <strong>${escapeHtml(o.ref)}</strong><br />
+              <small class="card-note">${escapeHtml(o.items.join(", "))}</small><br />
+              <small class="card-note">Buyer: ${escapeHtml(o.buyer || "Guest")}</small>
+            </div>
+            <div class="status-ok">
+              GH₵ ${Number(o.amount).toLocaleString()}<br />
+              <small>${escapeHtml(o.status)}</small><br />
+              <a href="${helpUrl}" target="_blank" rel="noopener" style="font-size:0.8rem; color:#fdba74;">Need support?</a>
+            </div>
           </div>
-          <div class="status-ok">GH₵ ${Number(o.amount).toLocaleString()}<br /><small>${escapeHtml(o.status)}</small></div>
-        </div>
-      `).join("") || "<p class=\"card-note\">No orders yet.</p>";
+        `;
+      }).join("") || "<p class=\"card-note\">No orders yet.</p>";
     }
 
     saveState();
