@@ -249,11 +249,22 @@
     }
     .row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       padding: 11px 0;
       border-bottom: 1px solid var(--border);
+    }
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-btn {
+      padding: 4px 10px;
+      font-weight: 700;
+      min-width: 32px;
     }
     .form-grid {
       display: grid;
@@ -319,6 +330,14 @@
       border-radius: 12px;
       padding: 12px 14px;
       margin: 12px 0;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0;
+      font-size: 0.92rem;
     }
     .field-label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -429,7 +448,10 @@
   <section id="ordersView" class="section-panel hidden">
     <div class="modal-head">
       <h2>Order &amp; Payment Tracker</h2>
-      <button type="button" class="ghost" onclick="setView('shop')">Back to Storefront</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="ghost" onclick="resetDemoCatalog()">Reset Demo Catalog</button>
+        <button type="button" class="ghost" onclick="setView('shop')">Back to Storefront</button>
+      </div>
     </div>
     <div id="ordersList"></div>
   </section>
@@ -511,7 +533,15 @@
       </div>
       <div id="cartItems"></div>
       <div class="summary-box">
-        <div class="row" style="border-bottom: none; padding: 0;">
+        <div class="summary-line">
+          <span>Items Subtotal</span>
+          <strong id="cartSubtotal">GH₵ 0</strong>
+        </div>
+        <div class="summary-line">
+          <span>Fulfillment / Freight Estimate</span>
+          <strong id="cartFreight">GH₵ 0</strong>
+        </div>
+        <div class="row" style="border-bottom: none; padding: 6px 0 0; margin-top: 4px;">
           <strong>Total Payable (GH₵)</strong>
           <strong class="price" id="cartTotal">GH₵ 0</strong>
         </div>
@@ -531,7 +561,7 @@
         </div>
         <div>
           <label class="field-label" for="buyerCity">Delivery / Inspection City</label>
-          <select id="buyerCity">
+          <select id="buyerCity" onchange="updateCheckoutSummary()">
             <option value="Kumasi">Kumasi</option>
             <option value="Accra">Accra</option>
             <option value="Takoradi">Takoradi</option>
@@ -540,8 +570,8 @@
         </div>
         <div>
           <label class="field-label" for="fulfillmentType">Fulfillment Option</label>
-          <select id="fulfillmentType">
-            <option value="Yard Inspection & Pickup">Yard Inspection &amp; Pickup</option>
+          <select id="fulfillmentType" onchange="updateCheckoutSummary()">
+            <option value="Yard Inspection & Pickup">Yard Inspection &amp; Pickup (GH₵ 0)</option>
             <option value="Regional Dispatch / Freight">Regional Dispatch / Freight</option>
           </select>
         </div>
@@ -552,6 +582,7 @@
       </div>
       <div class="modal-actions">
         <button type="button" class="primary" onclick="payWithPaystack()">Pay Now with Paystack (GH₵)</button>
+        <button type="button" class="ghost" onclick="clearCart()">Clear Cart</button>
         <a href="https://wa.me/233534970833?text=Hi%20MotoGH%20Support%2C%20I%20am%20having%20an%20issue%20completing%20my%20Paystack%20checkout." target="_blank" rel="noopener" style="flex: 1 1 160px; text-decoration: none;">
           <button type="button" style="width: 100%;">Payment Issue? WhatsApp Help</button>
         </a>
@@ -569,6 +600,13 @@
     const WHATSAPP_NUMBER = "233534970833";
     const ITEMS_STORAGE_KEY = "motogh_items_v4";
     const PAGE_SIZE = 24;
+
+    const FREIGHT_RATES = {
+      Kumasi: { bike: 850, part: 95 },
+      Accra: { bike: 1200, part: 120 },
+      Takoradi: { bike: 1450, part: 140 },
+      Tamale: { bike: 1850, part: 180 }
+    };
 
     const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600"><rect width="960" height="600" fill="#191f29"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#f97316" font-family="sans-serif" font-size="44" font-weight="800">MotoGH Marketplace</text><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#9aa5b4" font-family="sans-serif" font-size="24">Undamaged • Salvage • Spare Parts</text></svg>'
@@ -704,10 +742,32 @@
       }
     }
 
+    function normalizeCart(raw) {
+      if (!Array.isArray(raw)) return [];
+      const map = new Map();
+      for (const entry of raw) {
+        if (!entry || typeof entry.id === "undefined") continue;
+        const key = String(entry.id);
+        const qty = Math.max(1, Number(entry.qty) || 1);
+        if (map.has(key)) {
+          map.get(key).qty += qty;
+        } else {
+          map.set(key, {
+            id: entry.id,
+            title: entry.title,
+            category: entry.category,
+            city: entry.city,
+            price: Number(entry.price) || 0,
+            qty
+          });
+        }
+      }
+      return [...map.values()];
+    }
+
     let items = safeLoad(ITEMS_STORAGE_KEY, DEFAULT_ITEMS);
-    let cart = JSON.parse(localStorage.getItem("motogh_cart") || "[]");
+    let cart = normalizeCart(JSON.parse(localStorage.getItem("motogh_cart") || "[]"));
     let orders = JSON.parse(localStorage.getItem("motogh_orders") || "[]");
-    if (!Array.isArray(cart)) cart = [];
     if (!Array.isArray(orders)) orders = [];
 
     function escapeHtml(value) {
@@ -722,13 +782,27 @@
       return "Spare Parts";
     }
 
+    function totalCartUnits() {
+      return cart.reduce((sum, x) => sum + Math.max(1, Number(x.qty) || 1), 0);
+    }
+
+    function calculateFreight(city, fulfillment) {
+      if (fulfillment !== "Regional Dispatch / Freight" || !cart.length) return 0;
+      const rate = FREIGHT_RATES[city] || FREIGHT_RATES.Kumasi;
+      return cart.reduce((sum, item) => {
+        const qty = Math.max(1, Number(item.qty) || 1);
+        const unitFee = item.category === "parts" ? rate.part : rate.bike;
+        return sum + unitFee * qty;
+      }, 0);
+    }
+
     function saveState() {
       try {
         localStorage.setItem(ITEMS_STORAGE_KEY, JSON.stringify(items));
         localStorage.setItem("motogh_cart", JSON.stringify(cart));
         localStorage.setItem("motogh_orders", JSON.stringify(orders));
       } catch (_) {}
-      document.getElementById("cartCount").textContent = cart.length;
+      document.getElementById("cartCount").textContent = totalCartUnits();
       document.getElementById("orderCount").textContent = orders.length;
     }
 
@@ -869,7 +943,19 @@
     function orderNow(id) {
       const item = items.find((x) => x.id === id);
       if (!item) return;
-      cart.push(item);
+      const existing = cart.find((x) => String(x.id) === String(item.id));
+      if (existing) {
+        existing.qty = (Number(existing.qty) || 1) + 1;
+      } else {
+        cart.push({
+          id: item.id,
+          title: item.title,
+          category: item.category,
+          city: item.city,
+          price: Number(item.price) || 0,
+          qty: 1
+        });
+      }
       saveState();
       renderCart();
       window.openModal("checkoutModal");
@@ -880,28 +966,80 @@
       window.openModal("checkoutModal");
     }
 
+    function updateCheckoutSummary() {
+      const subtotal = cart.reduce((sum, x) => sum + Number(x.price) * Math.max(1, Number(x.qty) || 1), 0);
+      const city = document.getElementById("buyerCity").value;
+      const fulfillment = document.getElementById("fulfillmentType").value;
+      const freight = calculateFreight(city, fulfillment);
+      const total = subtotal + freight;
+
+      document.getElementById("cartSubtotal").textContent = `GH₵ ${subtotal.toLocaleString()}`;
+      document.getElementById("cartFreight").textContent = `GH₵ ${freight.toLocaleString()}`;
+      document.getElementById("cartTotal").textContent = `GH₵ ${total.toLocaleString()}`;
+    }
+
     function renderCart() {
       const wrap = document.getElementById("cartItems");
-      const total = cart.reduce((sum, x) => sum + Number(x.price), 0);
-      wrap.innerHTML = cart.map((x, idx) => `
-        <div class="row">
-          <div>
-            <strong>${escapeHtml(x.title)}</strong><br />
-            <small class="card-note">${escapeHtml(x.city)} • ${escapeHtml(conditionLabel(x.category))}</small>
+      wrap.innerHTML = cart.map((x, idx) => {
+        const qty = Math.max(1, Number(x.qty) || 1);
+        const lineTotal = Number(x.price) * qty;
+        return `
+          <div class="row">
+            <div>
+              <strong>${escapeHtml(x.title)}</strong><br />
+              <small class="card-note">${escapeHtml(x.city)} • ${escapeHtml(conditionLabel(x.category))} • GH₵ ${Number(x.price).toLocaleString()} each</small>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+                <span><strong>${qty}</strong></span>
+                <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+              </div>
+              <strong>GH₵ ${lineTotal.toLocaleString()}</strong>
+              <button type="button" onclick="removeCart(${idx})">Remove</button>
+            </div>
           </div>
-          <div>
-            <strong>GH₵ ${Number(x.price).toLocaleString()}</strong>
-            <button type="button" onclick="removeCart(${idx})" style="margin-left:8px;">Remove</button>
-          </div>
-        </div>
-      `).join("") || "<p class=\"card-note\">Your checkout list is empty. Tap Order &amp; Pay on any listing.</p>";
-      document.getElementById("cartTotal").textContent = `GH₵ ${total.toLocaleString()}`;
+        `;
+      }).join("") || "<p class=\"card-note\">Your checkout list is empty. Tap Order &amp; Pay on any listing.</p>";
+      updateCheckoutSummary();
+    }
+
+    function changeQty(idx, delta) {
+      const item = cart[idx];
+      if (!item) return;
+      const nextQty = (Number(item.qty) || 1) + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else {
+        item.qty = nextQty;
+      }
+      saveState();
+      renderCart();
     }
 
     function removeCart(idx) {
       cart.splice(idx, 1);
       saveState();
       renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveState();
+      renderCart();
+    }
+
+    function resetDemoCatalog() {
+      if (!confirm("Reset catalog back to the 130 default items and clear your cart?")) return;
+      localStorage.removeItem(ITEMS_STORAGE_KEY);
+      localStorage.removeItem("motogh_cart");
+      items = [...DEFAULT_ITEMS];
+      cart = [];
+      currentPage = 1;
+      saveState();
+      renderCatalog();
+      renderCart();
+      setView("shop");
     }
 
     function handlePhotoUpload(e) {
@@ -981,9 +1119,11 @@
         return alert("Paystack checkout script failed to load. Check your connection.");
       }
 
-      const totalPesewas = cart.reduce((sum, x) => sum + Math.round(Number(x.price) * 100), 0);
+      const subtotal = cart.reduce((sum, x) => sum + Number(x.price) * Math.max(1, Number(x.qty) || 1), 0);
+      const freight = calculateFreight(city, fulfillment);
+      const totalPesewas = Math.round((subtotal + freight) * 100);
       const ref = "MGH-" + Date.now();
-      const orderedTitles = cart.map((c) => c.title);
+      const orderedTitles = cart.map((c) => `${c.title} x${Math.max(1, Number(c.qty) || 1)}`);
 
       const popup = new PaystackPop();
       popup.newTransaction({
@@ -998,6 +1138,7 @@
             { display_name: "Phone", variable_name: "phone", value: phone },
             { display_name: "City", variable_name: "city", value: city },
             { display_name: "Fulfillment", variable_name: "fulfillment", value: fulfillment },
+            { display_name: "Freight (GHS)", variable_name: "freight_ghs", value: freight },
             { display_name: "Notes", variable_name: "notes", value: address }
           ]
         },
