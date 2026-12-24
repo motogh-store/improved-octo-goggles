@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MotoGH Marketplace — Undamaged &amp; Salvage Motorcycles</title>
+  <title>MotoGH Marketplace — Undamaged, Salvage &amp; Spare Parts</title>
   <script src="https://js.paystack.co/v2/inline.js"></script>
   <style>
     :root {
@@ -37,7 +37,7 @@
       padding: 12px 16px;
     }
     .header-inner {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -83,14 +83,14 @@
     button.active { border-color: var(--accent); color: var(--accent); }
 
     .hero {
-      padding: 32px 16px 26px;
+      padding: 30px 16px 24px;
       border-bottom: 1px solid var(--border);
       background:
         radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.24), transparent 50%),
         radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.10), transparent 45%),
         linear-gradient(180deg, rgba(18, 22, 29, 0.9), var(--bg));
     }
-    .hero-inner, .container { max-width: 1220px; margin: 0 auto; }
+    .hero-inner, .container { max-width: 1240px; margin: 0 auto; }
     .hero-kicker {
       display: inline-flex;
       gap: 8px;
@@ -103,11 +103,11 @@
       border-radius: 999px;
       margin-bottom: 12px;
     }
-    .hero h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 4.2vw, 2.55rem); line-height: 1.15; }
-    .hero p { margin: 0 0 18px; color: var(--muted); max-width: 68ch; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 4.2vw, 2.5rem); line-height: 1.15; }
+    .hero p { margin: 0 0 18px; color: var(--muted); max-width: 70ch; }
     .hero-stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
     }
     .stat {
@@ -118,7 +118,7 @@
       font-size: 0.86rem;
       color: var(--muted);
     }
-    .stat strong { color: var(--text); display: block; font-size: 0.98rem; }
+    .stat strong { color: var(--text); display: block; font-size: 1rem; }
 
     .controls {
       padding: 18px 16px 8px;
@@ -127,13 +127,16 @@
       gap: 10px;
       align-items: center;
     }
-    .controls input { flex: 1 1 250px; }
-    .pills {
+    .controls input { flex: 1 1 260px; }
+    .pills-wrap {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       padding: 8px 16px 6px;
     }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill {
       padding: 7px 14px;
       border-radius: 999px;
@@ -147,9 +150,10 @@
       color: #fdba74;
       font-weight: 700;
     }
+    .result-meta { color: var(--muted); font-size: 0.88rem; }
 
     .grid {
-      padding: 14px 16px 40px;
+      padding: 14px 16px 24px;
       display: grid;
       grid-template-columns: 1fr;
       gap: 20px;
@@ -172,7 +176,7 @@
     .card-media {
       position: relative;
       aspect-ratio: 16 / 11;
-      min-height: 230px;
+      min-height: 225px;
       width: 100%;
       background: var(--panel-2);
       overflow: hidden;
@@ -214,9 +218,9 @@
     .badge.undamaged { color: var(--clean); border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
     .badge.damaged { color: var(--warn); border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); }
     .badge.parts { color: var(--ok); border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12); }
-    .card-title { font-size: 1.06rem; font-weight: 700; margin: 0; }
-    .card-note { color: var(--muted); font-size: 0.88rem; margin: 0; }
-    .price { font-size: 1.24rem; font-weight: 800; color: var(--accent); margin-top: 2px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
+    .card-note { color: var(--muted); font-size: 0.87rem; margin: 0; }
+    .price { font-size: 1.22rem; font-weight: 800; color: var(--accent); margin-top: 2px; }
     .actions {
       margin-top: auto;
       padding-top: 8px;
@@ -225,6 +229,15 @@
       gap: 8px;
     }
     .actions button { width: 100%; }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px 28px;
+    }
 
     .section-panel {
       max-width: 920px;
@@ -311,7 +324,7 @@
     .modal-actions button { flex: 1 1 160px; }
 
     .support-bar {
-      margin-top: 18px;
+      margin: 0 16px 12px;
       padding: 14px 16px;
       border-radius: 14px;
       background: var(--panel);
@@ -329,10 +342,9 @@
       color: var(--muted);
       font-size: 0.85rem;
       text-align: center;
-      margin-top: 28px;
+      margin-top: 20px;
     }
 
-    /* Placed at the end so modals and panels are guaranteed hidden when closed */
     .hidden,
     .backdrop.hidden {
       display: none !important;
@@ -347,10 +359,10 @@
         Moto<span>GH</span> Marketplace
       </div>
       <nav>
-        <button class="active" data-view="shop" onclick="setView('shop')">Storefront</button>
-        <button data-view="orders" onclick="setView('orders')">Orders (<span id="orderCount">0</span>)</button>
-        <button data-view="seller" onclick="setView('seller')">Seller Add</button>
-        <button class="primary" onclick="openCheckoutModal()">Checkout (<span id="cartCount">0</span>)</button>
+        <button type="button" class="active" data-view="shop" onclick="setView('shop')">Storefront</button>
+        <button type="button" data-view="orders" onclick="setView('orders')">Orders (<span id="orderCount">0</span>)</button>
+        <button type="button" data-view="seller" onclick="setView('seller')">Seller Add</button>
+        <button type="button" class="primary" onclick="openCheckoutModal()">Checkout (<span id="cartCount">0</span>)</button>
       </nav>
     </div>
   </header>
@@ -358,49 +370,53 @@
   <section id="shopView">
     <div class="hero">
       <div class="hero-inner">
-        <div class="hero-kicker">Paystack First Checkout • Undamaged, Salvage &amp; Parts • Ghana</div>
-        <h1>Verified Bikes, Salvage Projects &amp; Spare Parts</h1>
-        <p>Complete your order securely in <strong>GH₵</strong> via Paystack (MTN MoMo, Telecel Cash, cards). Need help after checkout or have a challenge with a payment? Use our WhatsApp support desk below.</p>
+        <div class="hero-kicker">Paystack First Checkout • 50 Undamaged • 50 Salvage • 30 Spare Parts</div>
+        <h1>Search Verified Bikes, Salvage Projects &amp; Spare Parts</h1>
+        <p>Pay securely in <strong>GH₵</strong> via Paystack (MTN MoMo, Telecel Cash, cards) before dispatch. If you run into any payment challenge after checkout, use our WhatsApp support desk.</p>
         <div class="hero-stats">
-          <div class="stat"><strong>Undamaged Stock</strong>Ready-to-ride &amp; clean imports</div>
-          <div class="stat"><strong>Damaged / Salvage</strong>Discounted project &amp; rebuild bikes</div>
-          <div class="stat"><strong>Paystack GHS</strong>Direct checkout before dispatch</div>
-          <div class="stat"><strong>Post-Order Support</strong>+233 53 497 0833</div>
+          <div class="stat"><strong>50 Undamaged</strong>Ready-to-ride &amp; clean imports</div>
+          <div class="stat"><strong>50 Damaged / Salvage</strong>Rebuild &amp; project motorcycles</div>
+          <div class="stat"><strong>30 Spare Parts</strong>OEM rotors, chains, coils &amp; kits</div>
+          <div class="stat"><strong>Support WhatsApp</strong>+233 53 497 0833</div>
         </div>
       </div>
     </div>
 
     <div class="container">
       <div class="controls">
-        <input id="searchInput" type="search" placeholder="Search model, city, condition, or part..." oninput="renderCatalog()" />
-        <select id="cityFilter" onchange="renderCatalog()">
+        <input id="searchInput" type="search" placeholder="Search model, city, damage note, or spare part..." oninput="currentPage = 1; renderCatalog()" />
+        <select id="cityFilter" onchange="currentPage = 1; renderCatalog()">
           <option value="all">All Cities</option>
           <option value="Kumasi">Kumasi</option>
           <option value="Accra">Accra</option>
           <option value="Takoradi">Takoradi</option>
           <option value="Tamale">Tamale</option>
         </select>
-        <select id="sortFilter" onchange="renderCatalog()">
+        <select id="sortFilter" onchange="currentPage = 1; renderCatalog()">
           <option value="featured">Sort: Featured</option>
           <option value="price-asc">Price: Low to High</option>
           <option value="price-desc">Price: High to Low</option>
         </select>
       </div>
 
-      <div class="pills" id="categoryPills">
-        <button class="pill active" data-cat="all" onclick="pickCategory('all')">All Inventory</button>
-        <button class="pill" data-cat="undamaged" onclick="pickCategory('undamaged')">Undamaged Bikes</button>
-        <button class="pill" data-cat="damaged" onclick="pickCategory('damaged')">Damaged / Salvage</button>
-        <button class="pill" data-cat="parts" onclick="pickCategory('parts')">Spare Parts</button>
+      <div class="pills-wrap">
+        <div class="pills" id="categoryPills">
+          <button type="button" class="pill active" data-cat="all" onclick="pickCategory('all')">All (130)</button>
+          <button type="button" class="pill" data-cat="undamaged" onclick="pickCategory('undamaged')">Undamaged (50)</button>
+          <button type="button" class="pill" data-cat="damaged" onclick="pickCategory('damaged')">Damaged / Salvage (50)</button>
+          <button type="button" class="pill" data-cat="parts" onclick="pickCategory('parts')">Spare Parts (30)</button>
+        </div>
+        <div class="result-meta" id="resultMeta">Showing listings</div>
       </div>
 
       <div id="catalogNotice" class="notice hidden"></div>
       <div id="catalogGrid" class="grid"></div>
+      <div class="pagination" id="paginationBar"></div>
 
       <div class="support-bar">
         <div>
           <strong>Facing a payment challenge or need post-checkout help?</strong><br />
-          <small class="card-note">Pay via Paystack first, then contact WhatsApp support with your order reference if you need assistance.</small>
+          <small class="card-note">Complete Paystack checkout first, then contact WhatsApp support with your order reference if you need assistance.</small>
         </div>
         <a href="https://wa.me/233534970833?text=Hi%20MotoGH%20Support%2C%20I%20need%20help%20with%20my%20order." target="_blank" rel="noopener">
           <button type="button">WhatsApp Support</button>
@@ -412,7 +428,7 @@
   <section id="ordersView" class="section-panel hidden">
     <div class="modal-head">
       <h2>Order &amp; Payment Tracker</h2>
-      <button class="ghost" onclick="setView('shop')">Back to Storefront</button>
+      <button type="button" class="ghost" onclick="setView('shop')">Back to Storefront</button>
     </div>
     <div id="ordersList"></div>
   </section>
@@ -420,7 +436,7 @@
   <section id="sellerView" class="section-panel hidden">
     <div class="modal-head">
       <h2>Add New Listing</h2>
-      <button class="ghost" onclick="setView('shop')">Back to Storefront</button>
+      <button type="button" class="ghost" onclick="setView('shop')">Back to Storefront</button>
     </div>
     <p class="card-note">Saved in your browser for quick previewing. Upload a photo from your phone or paste a direct image URL.</p>
     <div class="form-grid">
@@ -463,7 +479,7 @@
       <textarea id="newNote" placeholder="Engine health, papers, damage details, included spares..."></textarea>
     </div>
     <div class="modal-actions">
-      <button class="primary" onclick="addListing()">Publish Listing</button>
+      <button type="button" class="primary" onclick="addListing()">Publish Listing</button>
     </div>
   </section>
 
@@ -549,68 +565,132 @@
   <script>
     const PAYSTACK_PUBLIC_KEY = "pk_live_d2e25547f3d9b05d95c37560caecd90e39e2e534";
     const WHATSAPP_NUMBER = "233534970833";
+    const ITEMS_STORAGE_KEY = "motogh_items_v2";
+    const PAGE_SIZE = 24;
+
     const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600"><rect width="960" height="600" fill="#191f29"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#f97316" font-family="sans-serif" font-size="44" font-weight="800">MotoGH Marketplace</text><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#9aa5b4" font-family="sans-serif" font-size="24">Undamaged • Salvage • Spare Parts</text></svg>'
     );
 
-    const DEFAULT_ITEMS = [
-      {
-        id: 1,
-        title: "Yamaha MT-03 (Undamaged Clean Import)",
-        category: "undamaged",
-        city: "Accra",
-        price: 68500,
-        note: "Zero crash history, verified VIN, fresh tires, customs papers ready.",
-        img: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1200&q=80"
-      },
-      {
-        id: 2,
-        title: "Bajaj Boxer BM150 (Undamaged Fleet Ready)",
-        category: "undamaged",
-        city: "Tamale",
-        price: 19800,
-        note: "Clean body, low fuel burn, full service log, ready for immediate work.",
-        img: "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=1200&q=80"
-      },
-      {
-        id: 3,
-        title: "Honda CB500F (Undamaged Showroom Spec)",
-        category: "undamaged",
-        city: "Kumasi",
-        price: 84000,
-        note: "Mint paintwork, ABS brakes, 9.5/10 inspection score.",
-        img: "https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?auto=format&fit=crop&w=1200&q=80"
-      },
-      {
-        id: 4,
-        title: "Honda CRF250L (Damaged / Salvage Rebuild)",
-        category: "damaged",
-        city: "Kumasi",
-        price: 24000,
-        note: "Front fairing & lever damaged; straight frame and strong engine.",
-        img: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1200&q=80"
-      },
-      {
-        id: 5,
-        title: "Kawasaki Z650 (Damaged Side Cover / Project)",
-        category: "damaged",
-        city: "Accra",
-        price: 36500,
-        note: "Left tank dent & mirror missing; ideal salvage/rebuild deal.",
-        img: "https://images.unsplash.com/photo-1615172282427-9a57ef2d142e?auto=format&fit=crop&w=1200&q=80"
-      },
-      {
-        id: 6,
-        title: "OEM Brake Rotor & Pad Kit",
-        category: "parts",
-        city: "Takoradi",
-        price: 1450,
-        note: "Sealed replacement rotor and pads for street & dual-sport calipers.",
-        img: "https://images.unsplash.com/photo-1580310614729-ccd69652491d?auto=format&fit=crop&w=1200&q=80"
-      }
+    const PHOTO_POOL = {
+      undamaged: [
+        "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1558980664-10e7170b5df9?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=80"
+      ],
+      damaged: [
+        "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1615172282427-9a57ef2d142e?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1558980394-4c7c9299fe96?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1547549082-6bc09f2049ae?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1571646034647-52e6ea84b28c?auto=format&fit=crop&w=1200&q=80"
+      ],
+      parts: [
+        "https://images.unsplash.com/photo-1580310614729-ccd69652491d?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=1200&q=80"
+      ]
+    };
+
+    const CITIES = ["Accra", "Kumasi", "Takoradi", "Tamale"];
+
+    const UNDAMAGED_MODELS = [
+      "Yamaha MT-03", "Bajaj Boxer BM150", "Honda CB500F", "TVS Apache RTR 200", "Haojue KA150",
+      "Suzuki Gixxer SF", "Yamaha R3", "Honda CRF300L", "Kawasaki Ninja 400", "Bajaj Pulsar NS200",
+      "Daytona 150", "Apsonic AP150-23", "Yamaha XSR700", "Honda CB190R", "KTM Duke 390",
+      "Royal Enfield Classic 350", "TVS Raider 125", "Yamaha Tenere 700", "Honda Africa Twin", "BMW G310GS",
+      "Haojue Lucky 110", "Bajaj CT125X", "Yamaha FZ-S V3", "Suzuki V-Strom 650", "Triumph Trident 660",
+      "Yamaha MT-07", "Honda Rebel 500", "Kawasaki Z650RS", "TVS HLX 150", "Daytona 250",
+      "Yamaha NMAX 155", "Honda PCX 160", "Apsonic Aloba", "Suzuki Burgman 200", "KTM Adventure 390",
+      "Yamaha Tracer 7", "Honda Hornet 750", "Kawasaki Versys 650", "Bajaj Dominar 400", "Royal Enfield Himalayan",
+      "Yamaha Aerox 155", "Honda Transalp 750", "Suzuki Hayabusa", "BMW F850GS", "Yamaha MT-09",
+      "Honda CB650R", "Kawasaki Vulcan S", "TVS Ronin", "Haojue DR160", "Ducati Scrambler"
     ];
 
+    const DAMAGED_MODELS = [
+      "Honda CRF250L", "Kawasaki Z650", "Yamaha MT-07", "Bajaj Boxer BM150", "Suzuki GSX-R600",
+      "KTM Duke 250", "Yamaha R6", "Honda CBR600RR", "TVS Apache 160", "Kawasaki Ninja 650",
+      "Yamaha FZ6", "Honda CB500X", "Bajaj Pulsar 180", "Suzuki SV650", "Yamaha XJ6",
+      "Honda NC750X", "KTM RC390", "Yamaha MT-03", "Kawasaki KLX230", "Suzuki DR-Z400",
+      "Honda CRF450R", "Yamaha YZ250F", "Bajaj Boxer 150X", "Triumph Street Triple", "BMW S1000RR",
+      "Kawasaki Z900", "Honda CB1000R", "Yamaha XSR900", "Suzuki Bandit 650", "KTM 790 Duke",
+      "Honda Transalp 650", "Yamaha WR250R", "Bajaj Avenger 220", "TVS RTR 180", "Kawasaki Versys 1000",
+      "Honda Shadow 750", "Yamaha Bolt 950", "Suzuki Boulevards", "KTM 390 Duke", "Honda Grom 125",
+      "Yamaha Zuma 125", "Kawasaki Z400", "Suzuki V-Strom 1000", "Honda Rebel 300", "Yamaha FJR1300",
+      "BMW R1250GS", "Ducati Monster 821", "TVS Star HLX", "Haojue NK150", "Yamaha Tracer 9"
+    ];
+
+    const DAMAGE_NOTES = [
+      "Front fairing & brake lever damaged; straight frame and strong engine.",
+      "Left tank dent & mirror missing; ideal salvage/rebuild deal.",
+      "Cracked headlight housing & bent peg; wiring harness intact.",
+      "Scratched side cover & exhaust guard; runs & starts for yard test.",
+      "Missing seat & rear fender; clean VIN and rebuildable chassis."
+    ];
+
+    const PARTS_ITEMS = [
+      "OEM Brake Rotor & Pad Kit", "520 Gold Drive Chain", "Rear Sprocket 45T", "Front Sprocket 15T",
+      "Ignition Coil Pack", "CDI Control Unit", "LED Headlight Assembly", "Front Fork Seals Kit",
+      "Clutch Friction Plates", "Carburetor Rebuild Kit", "Fuel Injector Nozzle", "Radiator Cooling Fan",
+      "Stator Magneto Coil", "Voltage Regulator Rectifier", "Digital Speedometer Cluster", "Handlebar Switch Pod",
+      "Master Brake Cylinder", "Stainless Brake Lines", "Air Filter Element", "Oil Filter 6-Pack",
+      "Footpeg Bracket Set", "Swingarm Bushings", "Wheel Bearing Kit", "Throttle Cable Assembly",
+      "Exhaust Header Gasket", "Battery AGM 12V 9Ah", "Turn Signal Relay", "Steering Stem Bearings",
+      "Mirror Pair Foldable", "Engine Crash Sliders"
+    ];
+
+    function buildDefaultItems() {
+      const list = [];
+      let id = 1;
+
+      UNDAMAGED_MODELS.forEach((model, i) => {
+        const city = CITIES[i % CITIES.length];
+        list.push({
+          id: id++,
+          title: `${model} (Undamaged)`,
+          category: "undamaged",
+          city,
+          price: 18500 + ((i * 2350) % 72000),
+          note: "Zero crash history, verified VIN, inspected & ready for GH₵ dispatch.",
+          img: PHOTO_POOL.undamaged[i % PHOTO_POOL.undamaged.length]
+        });
+      });
+
+      DAMAGED_MODELS.forEach((model, i) => {
+        const city = CITIES[(i + 1) % CITIES.length];
+        list.push({
+          id: id++,
+          title: `${model} (Damaged / Salvage)`,
+          category: "damaged",
+          city,
+          price: 9500 + ((i * 1450) % 36000),
+          note: DAMAGE_NOTES[i % DAMAGE_NOTES.length],
+          img: PHOTO_POOL.damaged[i % PHOTO_POOL.damaged.length]
+        });
+      });
+
+      PARTS_ITEMS.forEach((part, i) => {
+        const city = CITIES[(i + 2) % CITIES.length];
+        list.push({
+          id: id++,
+          title: `${part} #P${101 + i}`,
+          category: "parts",
+          city,
+          price: 380 + ((i * 290) % 4800),
+          note: "Verified fitment spare part; boxed for regional courier or yard pickup.",
+          img: PHOTO_POOL.parts[i % PHOTO_POOL.parts.length]
+        });
+      });
+
+      return list;
+    }
+
+    const DEFAULT_ITEMS = buildDefaultItems();
     let activeCategory = "all";
+    let currentPage = 1;
     let uploadedPhotoDataUrl = "";
 
     function safeLoad(key, fallback) {
@@ -622,7 +702,7 @@
       }
     }
 
-    let items = safeLoad("motogh_items", DEFAULT_ITEMS);
+    let items = safeLoad(ITEMS_STORAGE_KEY, DEFAULT_ITEMS);
     let cart = JSON.parse(localStorage.getItem("motogh_cart") || "[]");
     let orders = JSON.parse(localStorage.getItem("motogh_orders") || "[]");
     if (!Array.isArray(cart)) cart = [];
@@ -642,7 +722,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem("motogh_items", JSON.stringify(items));
+        localStorage.setItem(ITEMS_STORAGE_KEY, JSON.stringify(items));
         localStorage.setItem("motogh_cart", JSON.stringify(cart));
         localStorage.setItem("motogh_orders", JSON.stringify(orders));
       } catch (_) {}
@@ -662,6 +742,7 @@
 
     function pickCategory(cat) {
       activeCategory = cat;
+      currentPage = 1;
       document.querySelectorAll("#categoryPills .pill").forEach((p) => {
         p.classList.toggle("active", p.dataset.cat === cat);
       });
@@ -699,6 +780,9 @@
     function renderCatalog() {
       const notice = document.getElementById("catalogNotice");
       const grid = document.getElementById("catalogGrid");
+      const meta = document.getElementById("resultMeta");
+      const pager = document.getElementById("paginationBar");
+
       try {
         const q = document.getElementById("searchInput").value.trim().toLowerCase();
         const city = document.getElementById("cityFilter").value;
@@ -714,8 +798,15 @@
         if (sort === "price-asc") filtered = [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
         if (sort === "price-desc") filtered = [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
 
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
         notice.classList.add("hidden");
-        grid.innerHTML = filtered.map((item) => {
+        meta.textContent = `${filtered.length} matching items • Page ${currentPage} of ${totalPages}`;
+
+        grid.innerHTML = pageItems.map((item) => {
           const imgSrc = escapeHtml(item.img || FALLBACK_IMG);
           const badgeClass = ["undamaged", "damaged", "parts"].includes(item.category) ? item.category : "parts";
           return `
@@ -739,6 +830,12 @@
             </article>
           `;
         }).join("") || "<p>No listings match those filters.</p>";
+
+        pager.innerHTML = totalPages > 1 ? `
+          <button type="button" ${currentPage <= 1 ? "disabled" : ""} onclick="currentPage--; renderCatalog(); window.scrollTo({top: 260, behavior: 'smooth'});">Previous</button>
+          <span class="result-meta">Page ${currentPage} / ${totalPages}</span>
+          <button type="button" ${currentPage >= totalPages ? "disabled" : ""} onclick="currentPage++; renderCatalog(); window.scrollTo({top: 260, behavior: 'smooth'});">Next</button>
+        ` : "";
       } catch (err) {
         notice.textContent = "Catalog render error: " + (err && err.message ? err.message : "Check script.");
         notice.classList.remove("hidden");
