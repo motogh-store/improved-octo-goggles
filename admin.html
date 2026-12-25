@@ -117,26 +117,27 @@
         <h1 class="brand">Moto<span>GH</span> Private Admin</h1>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <a href="./index.html"><button type="button" class="ghost">View Storefront</button></a>
-          <button type="button" class="danger hidden" id="lockBtn" onclick="lockAdmin()">Lock</button>
+          <button type="button" class="danger hidden" id="lockBtn" onclick="signOutAdmin()">Sign Out</button>
         </div>
       </div>
 
       <div id="loginBox" style="max-width:420px;">
-        <p class="muted">Private page for owner only. Enter your PIN to open the dashboard.</p>
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN (1010)" style="flex:1;" onkeydown="if(event.key==='Enter') unlockAdmin()" />
-          <button type="button" class="primary" onclick="unlockAdmin()">Unlock</button>
+        <p class="muted">Private page for owner only. Sign in with your confirmed Supabase Auth admin email and password.</p>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+          <input id="emailInput" type="email" placeholder="Confirmed admin email" autocomplete="email" onkeydown="if(event.key==='Enter') signInAdmin()" />
+          <input id="passwordInput" type="password" placeholder="Admin password" autocomplete="current-password" onkeydown="if(event.key==='Enter') signInAdmin()" />
+          <button type="button" class="primary" id="signInBtn" onclick="signInAdmin()">Sign In</button>
         </div>
-        <p id="pinErr" class="muted" style="color:var(--danger); margin:8px 0 0;"></p>
+        <p id="authErr" class="muted" style="color:var(--danger); margin:8px 0 0;"></p>
       </div>
 
       <div id="dashBox" class="hidden">
         <div class="note-box">
-          <strong>Launch Ledger Note:</strong> This page reads orders saved in this browser (<code>motogh_orders</code>). Always confirm real customer MoMo/card payments in your <strong>Paystack Dashboard</strong> before marking an order verified or dispatching.
+          <strong>Live Database Ledger:</strong> Connected to Supabase <code>orders</code> via your admin session. Always confirm real customer MoMo/card payments in your <strong>Paystack Dashboard</strong> (matching reference &amp; GH₵ amount) before clicking <strong>Mark Verified</strong> or dispatching.
         </div>
 
         <div class="stats">
-          <div class="stat"><strong id="admListings">0</strong>Catalog Listings</div>
+          <div class="stat"><strong id="admListings">0</strong>Catalog Listings (Browser)</div>
           <div class="stat"><strong id="admOrders">0</strong>Total Orders</div>
           <div class="stat"><strong id="admRevenue">GH₵ 0</strong>Verified Revenue</div>
           <div class="stat"><strong id="admPending">0</strong>Pending / Unverified</div>
@@ -145,34 +146,47 @@
         <div class="head" style="margin-top:8px;">
           <h2>Orders &amp; Buyers</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="orderSearch" type="search" placeholder="Search ref, buyer, item..." oninput="renderAdmin()" />
+            <input id="orderSearch" type="search" placeholder="Search ref, buyer, item..." oninput="renderOrdersList()" />
             <button type="button" onclick="exportOrdersCSV()">Export CSV</button>
-            <button type="button" class="ghost" onclick="renderAdmin()">Refresh</button>
+            <button type="button" class="ghost" onclick="loadAndRenderAdmin()">Refresh</button>
           </div>
         </div>
 
+        <p id="dashStatus" class="muted" style="margin:0 0 10px;"></p>
         <div id="ordersList"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const ADMIN_PIN = "1010";
+    const SUPABASE_URL = "https://imnupkdymkyxjeklwhvm.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_azOKl1ee3lN73Nb1GSFOSQ_KcwLV7_F";
+    const SESSION_STORAGE_KEY = "motogh_admin_auth_session";
     const ITEMS_STORAGE_KEY = "motogh_items_v6";
 
-    let adminUnlocked = sessionStorage.getItem("motogh_admin_unlocked") === "1";
+    let authSession = loadSession();
+    let ordersCache = [];
 
-    function loadOrders() {
+    function loadSession() {
       try {
-        const parsed = JSON.parse(localStorage.getItem("motogh_orders") || "[]");
-        return Array.isArray(parsed) ? parsed : [];
+        const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.access_token ? parsed : null;
       } catch (_) {
-        return [];
+        return null;
       }
     }
 
-    function saveOrders(orders) {
-      localStorage.setItem("motogh_orders", JSON.stringify(orders));
+    function saveSession(sessionObj) {
+      authSession = sessionObj;
+      try {
+        if (sessionObj && sessionObj.access_token) {
+          sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionObj));
+        } else {
+          sessionStorage.removeItem(SESSION_STORAGE_KEY);
+        }
+      } catch (_) {}
     }
 
     function loadItems() {
@@ -190,56 +204,196 @@
       }[ch]));
     }
 
-    function unlockAdmin() {
-      const pin = document.getElementById("pinInput").value.trim();
-      if (pin === ADMIN_PIN) {
-        adminUnlocked = true;
-        sessionStorage.setItem("motogh_admin_unlocked", "1");
-        document.getElementById("pinErr").textContent = "";
-        renderAdmin();
-      } else {
-        document.getElementById("pinErr").textContent = "Incorrect PIN.";
+    async function signInAdmin() {
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const errEl = document.getElementById("authErr");
+      const btn = document.getElementById("signInBtn");
+
+      if (!email || !password) {
+        errEl.textContent = "Enter both your admin email and password.";
+        return;
+      }
+
+      errEl.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY
+          },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.access_token) {
+          errEl.textContent = data.error_description || data.msg || "Invalid email or password.";
+          return;
+        }
+        saveSession(data);
+        document.getElementById("passwordInput").value = "";
+        await loadAndRenderAdmin();
+      } catch (err) {
+        errEl.textContent = "Sign-in failed: " + (err && err.message ? err.message : "Network error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In";
       }
     }
 
-    function lockAdmin() {
-      adminUnlocked = false;
-      sessionStorage.removeItem("motogh_admin_unlocked");
-      renderAdmin();
+    function signOutAdmin() {
+      saveSession(null);
+      ordersCache = [];
+      document.getElementById("authErr").textContent = "";
+      syncVisibility();
     }
 
-    function markVerified(ref) {
-      const orders = loadOrders();
-      const target = orders.find((o) => o.ref === ref);
-      if (!target) return;
-      target.verified = true;
-      target.status = "Verified Paid (Paystack Dashboard)";
-      saveOrders(orders);
-      renderAdmin();
+    function syncVisibility() {
+      const unlocked = Boolean(authSession && authSession.access_token);
+      document.getElementById("loginBox").classList.toggle("hidden", unlocked);
+      document.getElementById("dashBox").classList.toggle("hidden", !unlocked);
+      document.getElementById("lockBtn").classList.toggle("hidden", !unlocked);
     }
 
-    function deleteOrder(ref) {
-      const orders = loadOrders();
-      const target = orders.find((o) => o.ref === ref);
-      if (!target) return;
+    async function supabaseOrdersRequest(pathAndQuery, options = {}) {
+      if (!authSession || !authSession.access_token) {
+        throw new Error("Not signed in.");
+      }
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${pathAndQuery}`, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${authSession.access_token}`,
+          ...(options.headers || {})
+        }
+      });
+
+      if (res.status === 401 || res.status === 403) {
+        signOutAdmin();
+        throw new Error("Session expired or not authorized for orders. Sign in again.");
+      }
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(text || `Supabase error (${res.status})`);
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    async function fetchOrdersFromSupabase() {
+      try {
+        return await supabaseOrdersRequest("orders?order=created_at.desc");
+      } catch (_) {
+        return await supabaseOrdersRequest("orders");
+      }
+    }
+
+    async function loadAndRenderAdmin() {
+      syncVisibility();
+      if (!authSession || !authSession.access_token) return;
+
+      const statusEl = document.getElementById("dashStatus");
+      statusEl.textContent = "Loading orders from Supabase...";
+      document.getElementById("admListings").textContent = loadItems().length;
+
+      try {
+        const rows = await fetchOrdersFromSupabase();
+        ordersCache = Array.isArray(rows) ? rows : [];
+        statusEl.textContent = `Showing ${ordersCache.length} order(s) from Supabase.`;
+        renderStats();
+        renderOrdersList();
+      } catch (err) {
+        statusEl.textContent = "Could not load orders: " + (err && err.message ? err.message : "Unknown error");
+      }
+    }
+
+    function renderStats() {
+      const revenue = ordersCache.reduce((s, o) => s + (o.verified ? Number(o.amount || 0) : 0), 0);
+      const pending = ordersCache.filter((o) => !o.verified).length;
+      document.getElementById("admListings").textContent = loadItems().length;
+      document.getElementById("admOrders").textContent = ordersCache.length;
+      document.getElementById("admRevenue").textContent = `GH₵ ${revenue.toLocaleString()}`;
+      document.getElementById("admPending").textContent = pending;
+    }
+
+    function renderOrdersList() {
+      const q = (document.getElementById("orderSearch").value || "").trim().toLowerCase();
+      const filtered = ordersCache.filter((o) => {
+        if (!q) return true;
+        const itemsText = Array.isArray(o.items) ? o.items.join(" ") : String(o.items || "");
+        return `${o.ref} ${o.buyer} ${o.phone || ""} ${itemsText} ${o.status || ""}`.toLowerCase().includes(q);
+      });
+
+      const wrap = document.getElementById("ordersList");
+      wrap.innerHTML = filtered.map((o) => {
+        const cls = o.verified ? "status-ok" : "status-warn";
+        const safeRef = JSON.stringify(String(o.ref || ""));
+        const itemsText = Array.isArray(o.items) ? o.items.join(", ") : String(o.items || "");
+        return `
+          <div class="row">
+            <div>
+              <strong>${escapeHtml(o.ref)}</strong><br />
+              <span class="muted">Buyer: ${escapeHtml(o.buyer || "Guest")}${o.phone ? ` (${escapeHtml(o.phone)})` : ""}</span><br />
+              <span class="muted">Items: ${escapeHtml(itemsText)}</span><br />
+              <small class="${cls}">${escapeHtml(o.status || (o.verified ? "Verified" : "Pending"))}</small>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <strong class="${cls}">GH₵ ${Number(o.amount || 0).toLocaleString()}</strong>
+              <button type="button" onclick='markVerified(${safeRef})'>Mark Verified</button>
+              <button type="button" class="danger" onclick='deleteOrder(${safeRef})'>Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("") || "<p class='muted'>No matching orders in Supabase yet.</p>";
+    }
+
+    async function markVerified(ref) {
+      try {
+        await supabaseOrdersRequest(`orders?ref=eq.${encodeURIComponent(ref)}`, {
+          method: "PATCH",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify({
+            verified: true,
+            status: "Verified Paid (Paystack Dashboard)"
+          })
+        });
+        await loadAndRenderAdmin();
+      } catch (err) {
+        alert("Failed to update order: " + (err && err.message ? err.message : "Unknown error"));
+      }
+    }
+
+    async function deleteOrder(ref) {
       if (!confirm(`Delete order ${ref}?`)) return;
-      saveOrders(orders.filter((o) => o.ref !== ref));
-      renderAdmin();
+      try {
+        await supabaseOrdersRequest(`orders?ref=eq.${encodeURIComponent(ref)}`, {
+          method: "DELETE",
+          headers: { "Prefer": "return=minimal" }
+        });
+        await loadAndRenderAdmin();
+      } catch (err) {
+        alert("Failed to delete order: " + (err && err.message ? err.message : "Unknown error"));
+      }
     }
 
     function exportOrdersCSV() {
-      const orders = loadOrders();
       const rows = [
-        ["Reference", "Buyer", "Amount (GHS)", "Verified", "Status", "Items"].join(",")
+        ["Reference", "Buyer", "Phone", "Amount (GHS)", "Verified", "Status", "Items"].join(",")
       ];
-      orders.forEach((o) => {
+      ordersCache.forEach((o) => {
+        const itemsText = Array.isArray(o.items) ? o.items.join("; ") : String(o.items || "");
         rows.push([
           `"${String(o.ref || "").replace(/"/g, '""')}"`,
           `"${String(o.buyer || "").replace(/"/g, '""')}"`,
+          `"${String(o.phone || "").replace(/"/g, '""')}"`,
           Number(o.amount || 0),
           o.verified ? "Yes" : "No",
           `"${String(o.status || "").replace(/"/g, '""')}"`,
-          `"${String((o.items || []).join("; ")).replace(/"/g, '""')}"`
+          `"${itemsText.replace(/"/g, '""')}"`
         ].join(","));
       });
       const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -251,52 +405,7 @@
       URL.revokeObjectURL(url);
     }
 
-    function renderAdmin() {
-      document.getElementById("loginBox").classList.toggle("hidden", adminUnlocked);
-      document.getElementById("dashBox").classList.toggle("hidden", !adminUnlocked);
-      document.getElementById("lockBtn").classList.toggle("hidden", !adminUnlocked);
-      if (!adminUnlocked) return;
-
-      const items = loadItems();
-      const orders = loadOrders();
-      const q = (document.getElementById("orderSearch").value || "").trim().toLowerCase();
-
-      const revenue = orders.reduce((s, o) => s + (o.verified ? Number(o.amount || 0) : 0), 0);
-      const pending = orders.filter((o) => !o.verified).length;
-
-      document.getElementById("admListings").textContent = items.length;
-      document.getElementById("admOrders").textContent = orders.length;
-      document.getElementById("admRevenue").textContent = `GH₵ ${revenue.toLocaleString()}`;
-      document.getElementById("admPending").textContent = pending;
-
-      const filtered = orders.filter((o) => {
-        if (!q) return true;
-        return `${o.ref} ${o.buyer} ${(o.items || []).join(" ")} ${o.status}`.toLowerCase().includes(q);
-      });
-
-      const wrap = document.getElementById("ordersList");
-      wrap.innerHTML = filtered.map((o) => {
-        const cls = o.verified ? "status-ok" : "status-warn";
-        const safeRef = JSON.stringify(String(o.ref || ""));
-        return `
-          <div class="row">
-            <div>
-              <strong>${escapeHtml(o.ref)}</strong><br />
-              <span class="muted">Buyer: ${escapeHtml(o.buyer || "Guest")}</span><br />
-              <span class="muted">Items: ${escapeHtml((o.items || []).join(", "))}</span><br />
-              <small class="${cls}">${escapeHtml(o.status || (o.verified ? "Verified" : "Pending"))}</small>
-            </div>
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <strong class="${cls}">GH₵ ${Number(o.amount || 0).toLocaleString()}</strong>
-              <button type="button" onclick='markVerified(${safeRef})'>Mark Verified</button>
-              <button type="button" class="danger" onclick='deleteOrder(${safeRef})'>Delete</button>
-            </div>
-          </div>
-        `;
-      }).join("") || "<p class='muted'>No orders found in this browser yet.</p>";
-    }
-
-    renderAdmin();
+    loadAndRenderAdmin();
   </script>
 </body>
 </html>
