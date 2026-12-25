@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MotoGH Marketplace — Undamaged, Salvage &amp; Spare Parts</title>
+  <title>MotoGH Marketplace — Undamaged, Accident &amp; Spare Parts</title>
   <script src="https://js.paystack.co/v2/inline.js"></script>
   <style>
     :root {
@@ -111,7 +111,7 @@
       margin-bottom: 12px;
     }
     .hero h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 4.2vw, 2.5rem); line-height: 1.15; }
-    .hero p { margin: 0 0 18px; color: var(--muted); max-width: 70ch; }
+    .hero p { margin: 0 0 18px; color: var(--muted); max-width: 72ch; }
     .hero-stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -181,8 +181,8 @@
       flex-direction: column;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
     }
-    .card.is-damaged {
-      border-color: rgba(239, 68, 68, 0.45);
+    .card.is-accident {
+      border-color: rgba(245, 158, 11, 0.42);
     }
     .card-media {
       position: relative;
@@ -199,10 +199,7 @@
       object-fit: cover;
       object-position: center;
       display: block;
-      transition: transform 0.25s ease, filter 0.25s ease;
-    }
-    .card-media.accident-view img {
-      filter: contrast(1.12) saturate(0.75) sepia(0.18);
+      transition: transform 0.25s ease;
     }
     .card-media:hover img { transform: scale(1.03); }
     .accident-ribbon {
@@ -210,24 +207,16 @@
       top: 10px;
       left: 10px;
       z-index: 2;
-      background: rgba(127, 29, 29, 0.92);
-      border: 1px solid rgba(248, 113, 113, 0.7);
-      color: #fee2e2;
+      background: rgba(15, 23, 42, 0.90);
+      border: 1px solid rgba(245, 158, 11, 0.72);
+      color: #fde68a;
       font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-    }
-    .accident-strip {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      backdrop-filter: blur(4px);
     }
     .photo-toggle {
       position: absolute;
@@ -246,9 +235,25 @@
       border-color: rgba(255, 255, 255, 0.18);
     }
     .photo-toggle button.active {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111;
+    }
+    .inspection-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      color: #e5e7eb;
+    }
+    .inspection-box strong {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fcd34d;
+      margin-bottom: 2px;
     }
     .modal-photo-bar {
       display: flex;
@@ -257,9 +262,9 @@
       margin-bottom: 10px;
     }
     .modal-photo-bar button.active {
-      background: rgba(239, 68, 68, 0.22);
-      border-color: var(--danger);
-      color: #fecaca;
+      background: rgba(249, 115, 22, 0.18);
+      border-color: var(--accent);
+      color: #fdba74;
       font-weight: 700;
     }
     .card-body {
@@ -287,7 +292,7 @@
       border: 1px solid var(--border);
     }
     .badge.undamaged { color: var(--clean); border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
-    .badge.damaged { color: #fca5a5; border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.16); }
+    .badge.damaged { color: #fcd34d; border-color: rgba(245, 158, 11, 0.52); background: rgba(245, 158, 11, 0.14); }
     .badge.parts { color: var(--ok); border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12); }
     .card-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
     .card-note { color: var(--muted); font-size: 0.87rem; margin: 0; }
@@ -463,12 +468,12 @@
   <section id="shopView">
     <div class="hero">
       <div class="hero-inner">
-        <div class="hero-kicker">Paystack First Checkout • 80 Undamaged • 80 Accident/Salvage • 45 Spare Parts</div>
-        <h1>Search Verified Bikes, Accident Salvage &amp; Spare Parts</h1>
-        <p>Pay securely in <strong>GH₵</strong> via Paystack (MTN MoMo, Telecel Cash, cards) before dispatch. Accident/salvage units are clearly flagged so buyers inspect crash notes before paying.</p>
+        <div class="hero-kicker">Paystack First Checkout • 80 Undamaged • 80 Accident • 45 Spare Parts</div>
+        <h1>Search Verified Bikes, Accident Units &amp; Spare Parts</h1>
+        <p>Pay securely in <strong>GH₵</strong> via Paystack (MTN MoMo, Telecel Cash, cards) before dispatch. Every accident listing includes a documented impact summary and photo toggle so buyers know exactly what they are inspecting.</p>
         <div class="hero-stats">
           <div class="stat"><strong>80 Undamaged</strong>Ready-to-ride scooters &amp; clean bikes</div>
-          <div class="stat"><strong>80 Accident / Salvage</strong>Crash-flagged rebuild &amp; project motorcycles</div>
+          <div class="stat"><strong>80 Accident</strong>Disclosed impact bikes for rebuilders</div>
           <div class="stat"><strong>45 Spare Parts</strong>OEM rotors, chains, coils &amp; kits</div>
           <div class="stat">
             <strong>Support WhatsApp</strong>
@@ -480,7 +485,7 @@
 
     <div class="container">
       <div class="controls">
-        <input id="searchInput" type="search" placeholder="Search model, city, accident note, or spare part..." oninput="currentPage = 1; renderCatalog()" />
+        <input id="searchInput" type="search" placeholder="Search model, city, accident impact, or spare part..." oninput="currentPage = 1; renderCatalog()" />
         <select id="cityFilter" onchange="currentPage = 1; renderCatalog()">
           <option value="all">All Cities</option>
           <option value="Kumasi">Kumasi</option>
@@ -499,7 +504,7 @@
         <div class="pills" id="categoryPills">
           <button type="button" class="pill active" data-cat="all" onclick="pickCategory('all')">All (205)</button>
           <button type="button" class="pill" data-cat="undamaged" onclick="pickCategory('undamaged')">Undamaged (80)</button>
-          <button type="button" class="pill" data-cat="damaged" onclick="pickCategory('damaged')">Accident / Salvage (80)</button>
+          <button type="button" class="pill" data-cat="damaged" onclick="pickCategory('damaged')">Accident (80)</button>
           <button type="button" class="pill" data-cat="parts" onclick="pickCategory('parts')">Spare Parts (45)</button>
         </div>
         <div class="result-meta" id="resultMeta">Showing listings</div>
@@ -511,8 +516,8 @@
 
       <div class="support-bar">
         <div>
-          <strong>Facing a payment challenge or need post-checkout help?</strong><br />
-          <small class="card-note">Complete Paystack checkout first, then contact WhatsApp support with your order reference if you need assistance.</small>
+          <strong>Need pre-purchase verification or post-checkout help?</strong><br />
+          <small class="card-note">Complete Paystack checkout first, then contact WhatsApp support with your order reference for dispatch coordination.</small>
         </div>
         <a href="https://wa.me/15814047620?text=Hi%20MotoGH%20Support%2C%20I%20need%20help%20with%20my%20order." target="_blank" rel="noopener">
           <button type="button">WhatsApp Support</button>
@@ -547,7 +552,7 @@
         <label class="field-label" for="newCategory">Condition / Category</label>
         <select id="newCategory">
           <option value="undamaged">Undamaged</option>
-          <option value="damaged">Accident / Salvage</option>
+          <option value="damaged">Accident</option>
           <option value="parts">Spare Parts</option>
         </select>
       </div>
@@ -573,7 +578,7 @@
         <input id="newImgFile" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
       </div>
       <div>
-        <label class="field-label" for="newDamageImg">Accident Photo URL (for Accident / Salvage)</label>
+        <label class="field-label" for="newDamageImg">Accident Photo URL (for Accident units)</label>
         <input id="newDamageImg" placeholder="https://..." />
       </div>
       <div>
@@ -582,8 +587,8 @@
       </div>
     </div>
     <div>
-      <label class="field-label" for="newNote">Accident / Inspection / Specs Note</label>
-      <textarea id="newNote" placeholder="Accident impact area, engine health, papers, included spares..."></textarea>
+      <label class="field-label" for="newNote">Yard Inspection / Accident Impact Note</label>
+      <textarea id="newNote" placeholder="Impact zone, frame check, engine status, papers, included spares..."></textarea>
     </div>
     <div class="modal-actions">
       <button type="button" class="primary" onclick="addListing()">Publish Listing</button>
@@ -596,7 +601,7 @@
         <h3 id="detailTitle">Listing Details</h3>
         <button type="button" class="ghost" data-close-modal="detailModal">Close</button>
       </div>
-      <div id="detailAccidentBanner" class="accident-strip hidden" style="margin-bottom:10px;"></div>
+      <div id="detailAccidentBanner" class="inspection-box hidden" style="margin-bottom:10px;"></div>
       <div id="detailPhotoBar" class="modal-photo-bar hidden"></div>
       <img id="detailImg" class="modal-img" alt="" />
       <div class="meta" style="margin-bottom: 8px;">
@@ -615,8 +620,9 @@
         <h2>Complete Order &amp; Paystack Checkout</h2>
         <button type="button" class="ghost" data-close-modal="checkoutModal">Close</button>
       </div>
-      <div id="checkoutAccidentNotice" class="accident-strip hidden" style="margin-bottom:10px;">
-        One or more items in your cart are <strong>Accident / Salvage</strong> units. Confirm you reviewed the damage notes before paying.
+      <div id="checkoutAccidentNotice" class="inspection-box hidden" style="margin-bottom:10px;">
+        <strong>Buyer Verification Note</strong>
+        Your order includes one or more <strong>Accident</strong> units. Confirm you reviewed the impact notes and photos before paying.
       </div>
       <div id="cartItems"></div>
       <div class="summary-box">
@@ -689,7 +695,7 @@
     const MOTOGH_SUPABASE_URL = "https://imnupkdymkyxjeklwhvm.supabase.co";
     const MOTOGH_SUPABASE_KEY = "sb_publishable_azOKl1ee3lN73Nb1GSFOSQ_KcwLV7_F";
     const WHATSAPP_NUMBER = "15814047620";
-    const ITEMS_STORAGE_KEY = "motogh_items_v8_accident_clear";
+    const ITEMS_STORAGE_KEY = "motogh_items_v9_accident_pro";
     const PAGE_SIZE = 24;
 
     const FREIGHT_RATES = {
@@ -700,7 +706,7 @@
     };
 
     const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600"><rect width="960" height="600" fill="#191f29"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#f97316" font-family="sans-serif" font-size="44" font-weight="800">MotoGH Marketplace</text><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#9aa5b4" font-family="sans-serif" font-size="24">Undamaged • Salvage • Spare Parts</text></svg>'
+      '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600"><rect width="960" height="600" fill="#191f29"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#f97316" font-family="sans-serif" font-size="44" font-weight="800">MotoGH Marketplace</text><text x="50%" y="58%" dominant-baseline="middle" text-anchor="middle" fill="#9aa5b4" font-family="sans-serif" font-size="24">Undamaged • Accident • Spare Parts</text></svg>'
     );
 
     const PHOTO_POOL = {
@@ -754,7 +760,7 @@
       "Royal Alloy GP150", "Scomadi TT125", "Aprilia SR 160", "Hero Pleasure Plus", "Bajaj Chetak Electric"
     ];
 
-    const DAMAGED_MODELS = [
+    const ACCIDENT_MODELS = [
       "Honda CRF250L", "Kawasaki Z650", "Yamaha MT-07", "Bajaj Boxer BM150", "Suzuki GSX-R600",
       "KTM Duke 250", "Yamaha R6", "Honda CBR600RR", "TVS Apache 160", "Kawasaki Ninja 650",
       "Yamaha FZ6", "Honda CB500X", "Bajaj Pulsar 180", "Suzuki SV650", "Yamaha XJ6",
@@ -765,20 +771,20 @@
       "Honda Shadow 750", "Yamaha Bolt 950", "Suzuki Boulevards", "KTM 390 Duke", "Honda Grom 125",
       "Yamaha Zuma 125", "Kawasaki Z400", "Suzuki V-Strom 1000", "Honda Rebel 300", "Yamaha FJR1300",
       "BMW R1250GS", "Ducati Monster 821", "TVS Star HLX", "Haojue NK150", "Yamaha Tracer 9",
-      "White Scooter 125 (Salvage)", "Honda Dio 110 (Damaged)", "Yamaha NMAX 155 (Salvage)", "Honda PCX 150 (Damaged)", "Kymco Agility 125 (Salvage)",
-      "TVS Ntorq 125 (Damaged)", "Suzuki Access 125 (Salvage)", "SYM Fiddle III (Damaged)", "Bajaj Discover 125 (Salvage)", "Hero Splendor Plus (Damaged)",
-      "Honda Shine 125 (Salvage)", "Yamaha YBR 125 (Salvage)", "Suzuki GN125 (Salvage)", "Haojue HJ150 (Salvage)", "Apsonic AP150 (Salvage)",
-      "Daytona 125 (Salvage)", "Lifan 150-9 (Salvage)", "Zongshen ZS150 (Salvage)", "TVS King Deluxe (Salvage)", "Bajaj RE Compact (Salvage)",
-      "Piaggio Ape City (Salvage)", "Honda Wave 110 (Damaged)", "Yamaha Crypton 110 (Salvage)", "Suzuki Smash 115 (Damaged)", "KTM 200 Duke (Salvage)",
-      "Kawasaki Ninja 300 (Damaged)", "Honda CBR250R (Salvage)", "Yamaha R15 V3 (Damaged)", "Bajaj Pulsar 220F (Salvage)", "TVS Apache RTR 160 4V (Damaged)"
+      "White Scooter 125 (Accident)", "Honda Dio 110 (Accident)", "Yamaha NMAX 155 (Accident)", "Honda PCX 150 (Accident)", "Kymco Agility 125 (Accident)",
+      "TVS Ntorq 125 (Accident)", "Suzuki Access 125 (Accident)", "SYM Fiddle III (Accident)", "Bajaj Discover 125 (Accident)", "Hero Splendor Plus (Accident)",
+      "Honda Shine 125 (Accident)", "Yamaha YBR 125 (Accident)", "Suzuki GN125 (Accident)", "Haojue HJ150 (Accident)", "Apsonic AP150 (Accident)",
+      "Daytona 125 (Accident)", "Lifan 150-9 (Accident)", "Zongshen ZS150 (Accident)", "TVS King Deluxe (Accident)", "Bajaj RE Compact (Accident)",
+      "Piaggio Ape City (Accident)", "Honda Wave 110 (Accident)", "Yamaha Crypton 110 (Accident)", "Suzuki Smash 115 (Accident)", "KTM 200 Duke (Accident)",
+      "Kawasaki Ninja 300 (Accident)", "Honda CBR250R (Accident)", "Yamaha R15 V3 (Accident)", "Bajaj Pulsar 220F (Accident)", "TVS Apache RTR 160 4V (Accident)"
     ];
 
-    const DAMAGE_NOTES = [
-      "Accident report: Front fairing & brake lever damaged; straight frame and strong engine.",
-      "Accident report: Left tank dent & mirror missing; ideal salvage/rebuild deal.",
-      "Accident report: Cracked headlight housing & bent peg; wiring harness intact.",
-      "Accident report: Scratched side cover & exhaust guard; runs & starts for yard test.",
-      "Accident report: Missing seat & rear fender; clean VIN and rebuildable chassis."
+    const ACCIDENT_NOTES = [
+      "Front fairing & brake lever damaged; straight frame and strong engine.",
+      "Left fuel tank dent & mirror missing; clean rebuild candidate.",
+      "Cracked headlight housing & bent peg; wiring harness intact.",
+      "Scratched side cover & exhaust guard; runs & starts for yard test.",
+      "Missing seat & rear fender; clean VIN and inspectable chassis."
     ];
 
     const PARTS_ITEMS = [
@@ -814,15 +820,15 @@
         });
       });
 
-      DAMAGED_MODELS.forEach((model, i) => {
+      ACCIDENT_MODELS.forEach((model, i) => {
         const city = CITIES[(i + 1) % CITIES.length];
         list.push({
           id: id++,
-          title: model.includes("Damaged") || model.includes("Salvage") ? model : `${model} (Accident / Salvage)`,
+          title: model.includes("Accident") ? model : `${model} (Accident)`,
           category: "damaged",
           city,
           price: 9500 + ((i * 1450) % 36000),
-          note: DAMAGE_NOTES[i % DAMAGE_NOTES.length],
+          note: ACCIDENT_NOTES[i % ACCIDENT_NOTES.length],
           img: PHOTO_POOL.damaged[i % PHOTO_POOL.damaged.length],
           damageImages: [
             DAMAGE_PHOTO_POOL[i % DAMAGE_PHOTO_POOL.length],
@@ -900,7 +906,7 @@
 
     function conditionLabel(cat) {
       if (cat === "undamaged") return "Undamaged";
-      if (cat === "damaged") return "Accident / Salvage";
+      if (cat === "damaged") return "Accident";
       return "Spare Parts";
     }
 
@@ -1024,23 +1030,24 @@
         meta.textContent = `${filtered.length} matching items • Page ${currentPage} of ${totalPages}`;
 
         grid.innerHTML = pageItems.map((item) => {
-          const isDamaged = item.category === "damaged";
+          const isAccident = item.category === "damaged";
           const mode = cardPhotoMode.get(Number(item.id)) || "damage";
           const imgSrc = escapeHtml(getCardDisplayPhoto(item));
           const badgeClass = ["undamaged", "damaged", "parts"].includes(item.category) ? item.category : "parts";
-          const mediaClass = isDamaged && mode === "damage" ? "card-media accident-view" : "card-media";
-          const ribbonHtml = isDamaged ? `<div class="accident-ribbon">Accident / Crash Flagged</div>` : "";
-          const toggleHtml = isDamaged ? `
+          const ribbonHtml = isAccident ? `<div class="accident-ribbon">Accident Record</div>` : "";
+          const toggleHtml = isAccident ? `
             <div class="photo-toggle">
-              <button type="button" class="${mode === "damage" ? "active" : ""}" onclick="toggleCardPhoto(event, ${Number(item.id)}, 'damage')">Accident View</button>
+              <button type="button" class="${mode === "damage" ? "active" : ""}" onclick="toggleCardPhoto(event, ${Number(item.id)}, 'damage')">Damage Photo</button>
               <button type="button" class="${mode === "clean" ? "active" : ""}" onclick="toggleCardPhoto(event, ${Number(item.id)}, 'clean')">Overview</button>
             </div>
           ` : "";
-          const stripHtml = isDamaged ? `<div class="accident-strip">${escapeHtml(item.note)}</div>` : `<p class="card-note">${escapeHtml(item.note)}</p>`;
+          const noteHtml = isAccident
+            ? `<div class="inspection-box"><strong>Accident Inspection</strong>${escapeHtml(item.note)}</div>`
+            : `<p class="card-note">${escapeHtml(item.note)}</p>`;
 
           return `
-            <article class="card ${isDamaged ? "is-damaged" : ""}">
-              <div class="${mediaClass}" onclick="openDetail(${Number(item.id)})">
+            <article class="card ${isAccident ? "is-accident" : ""}">
+              <div class="card-media" onclick="openDetail(${Number(item.id)})">
                 ${ribbonHtml}
                 <img src="${imgSrc}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
                 ${toggleHtml}
@@ -1051,7 +1058,7 @@
                   <span>${escapeHtml(item.city)}</span>
                 </div>
                 <h3 class="card-title">${escapeHtml(item.title)}</h3>
-                ${stripHtml}
+                ${noteHtml}
                 <div class="price">GH₵ ${Number(item.price).toLocaleString()}</div>
                 <div class="actions">
                   <button type="button" class="primary" onclick="orderNow(${Number(item.id)})">Order &amp; Pay</button>
@@ -1092,17 +1099,17 @@
       const dmgPhotos = getDamagePhotos(item);
 
       if (item.category === "damaged") {
-        banner.textContent = `ACCIDENT DISCLOSURE: ${item.note}`;
+        banner.innerHTML = `<strong>Accident Inspection</strong>${escapeHtml(item.note)}`;
         banner.classList.remove("hidden");
         const buttons = [
-          ...dmgPhotos.map((url, i) => `<button type="button" data-url="${escapeHtml(url)}" onclick="setDetailPhoto(this.dataset.url)">Accident Photo ${i + 1}</button>`),
+          ...dmgPhotos.map((url, i) => `<button type="button" data-url="${escapeHtml(url)}" onclick="setDetailPhoto(this.dataset.url)">Damage Photo ${i + 1}</button>`),
           `<button type="button" data-url="${escapeHtml(item.img || FALLBACK_IMG)}" onclick="setDetailPhoto(this.dataset.url)">Overview</button>`
         ];
         bar.innerHTML = buttons.join("");
         bar.classList.remove("hidden");
         setDetailPhoto(dmgPhotos[0] || item.img || FALLBACK_IMG);
       } else {
-        banner.textContent = "";
+        banner.innerHTML = "";
         banner.classList.add("hidden");
         bar.innerHTML = "";
         bar.classList.add("hidden");
@@ -1161,8 +1168,8 @@
       document.getElementById("cartFreight").textContent = `GH₵ ${freight.toLocaleString()}`;
       document.getElementById("cartTotal").textContent = `GH₵ ${total.toLocaleString()}`;
 
-      const hasDamaged = cart.some((x) => x.category === "damaged");
-      document.getElementById("checkoutAccidentNotice").classList.toggle("hidden", !hasDamaged);
+      const hasAccident = cart.some((x) => x.category === "damaged");
+      document.getElementById("checkoutAccidentNotice").classList.toggle("hidden", !hasAccident);
     }
 
     function renderCart() {
@@ -1264,9 +1271,7 @@
         price,
         img,
         damageImages: category === "damaged" && damagePhoto ? [damagePhoto] : [],
-        note: category === "damaged" && !rawNote.toLowerCase().includes("accident")
-          ? `Accident report: ${rawNote}`
-          : rawNote
+        note: rawNote
       });
       uploadedPhotoDataUrl = "";
       uploadedDamagePhotoDataUrl = "";
