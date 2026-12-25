@@ -202,7 +202,7 @@
       transition: transform 0.25s ease, filter 0.25s ease;
     }
     .card-media.accident-view img {
-      filter: contrast(1.16) saturate(0.62) brightness(0.86);
+      filter: contrast(1.12) saturate(0.88);
     }
     .card-media:hover img { transform: scale(1.03); }
     .accident-ribbon {
@@ -478,7 +478,7 @@
       <div class="hero-inner">
         <div class="hero-kicker">Paystack First Checkout • 80 Undamaged • 80 Accident • 45 Spare Parts</div>
         <h1>Search Verified Bikes, Accident Units &amp; Spare Parts</h1>
-        <p>Pay securely in <strong>GH₵</strong> via Paystack (MTN MoMo, Telecel Cash, cards) before dispatch. Accident units display rotated inspection plates and impact notes—always request a live yard video on WhatsApp if you want close-up proof before buying.</p>
+        <p>Pay securely in <strong>GH₵</strong> via Paystack (MTN MoMo, Telecel Cash, cards) before dispatch. Accident units display rotated yard inspection photos and impact notes—always request a live yard video on WhatsApp if you want close-up proof before buying.</p>
         <div class="hero-stats">
           <div class="stat"><strong>80 Undamaged</strong>Ready-to-ride scooters &amp; clean bikes</div>
           <div class="stat"><strong>80 Accident</strong>Crash-logged rebuild &amp; project motorcycles</div>
@@ -702,7 +702,7 @@
     const MOTOGH_SUPABASE_URL = "https://imnupkdymkyxjeklwhvm.supabase.co";
     const MOTOGH_SUPABASE_KEY = "sb_publishable_azOKl1ee3lN73Nb1GSFOSQ_KcwLV7_F";
     const WHATSAPP_NUMBER = "15814047620";
-    const ITEMS_STORAGE_KEY = "motogh_items_v9_accident_plates";
+    const ITEMS_STORAGE_KEY = "motogh_items_v10_accident_assets";
     const PAGE_SIZE = 24;
 
     const FREIGHT_RATES = {
@@ -724,15 +724,6 @@
         "https://images.unsplash.com/photo-1558980664-10e7170b5df9?auto=format&fit=crop&w=1200&q=80",
         "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=80"
       ],
-      accident: [
-        "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1615172282427-9a57ef2d142e?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1558980394-4c7c9299fe96?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1547549082-6bc09f2049ae?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1571646034647-52e6ea84b28c?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1525160354320-d8e926413563?auto=format&fit=crop&w=1200&q=80",
-        "https://images.unsplash.com/photo-1508357927117-16a99409300f?auto=format&fit=crop&w=1200&q=80"
-      ],
       parts: [
         "https://images.unsplash.com/photo-1580310614729-ccd69652491d?auto=format&fit=crop&w=1200&q=80",
         "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1200&q=80",
@@ -741,8 +732,17 @@
       ]
     };
 
+    const ACCIDENT_LOCAL_PHOTOS = [
+      "./assets/accidents/accident-1.jpg",
+      "./assets/accidents/accident-2.jpg",
+      "./assets/accidents/accident-3.jpg",
+      "./assets/accidents/accident-4.jpg",
+      "./assets/accidents/accident-5.jpg",
+      "./assets/accidents/accident-6.jpg"
+    ];
+
     const ACCIDENT_ZONES = [
-      { zone: "Front Impact", severity: "Moderate", note: "Accident logged: Front fairing & brake lever bent; straight frame and strong engine." },
+      { zone: "Front Mask & Tank", severity: "Moderate", note: "Accident logged: Smashed front mask/headlight, dented tank & torn seat; inspect yard video." },
       { zone: "Left Tank / Slide", severity: "Moderate", note: "Accident logged: Left fuel tank dent & mirror missing; clean rebuild candidate." },
       { zone: "Headlight & Peg", severity: "Light-Mod", note: "Accident logged: Cracked headlight housing & bent footpeg; harness intact." },
       { zone: "Exhaust & Side", severity: "Light", note: "Accident logged: Scratched side cover & exhaust guard; runs & starts for yard test." },
@@ -825,8 +825,8 @@
       ACCIDENT_MODELS.forEach((model, i) => {
         const city = CITIES[(i + 1) % CITIES.length];
         const info = ACCIDENT_ZONES[i % ACCIDENT_ZONES.length];
-        const p1 = PHOTO_POOL.accident[(i * 2) % PHOTO_POOL.accident.length];
-        const p2 = PHOTO_POOL.accident[(i * 2 + 3) % PHOTO_POOL.accident.length];
+        const p1 = ACCIDENT_LOCAL_PHOTOS[i % ACCIDENT_LOCAL_PHOTOS.length];
+        const p2 = ACCIDENT_LOCAL_PHOTOS[(i + 1) % ACCIDENT_LOCAL_PHOTOS.length];
         const cleanOverview = PHOTO_POOL.undamaged[i % PHOTO_POOL.undamaged.length];
         list.push({
           id: id++,
@@ -923,7 +923,7 @@
 
     function getAccidentPhotos(item) {
       if (Array.isArray(item.accident_photos) && item.accident_photos.length) return item.accident_photos;
-      return item.category === "accident" ? [item.img || FALLBACK_IMG] : [];
+      return item.category === "accident" ? [ACCIDENT_LOCAL_PHOTOS[0]] : [];
     }
 
     function getCardDisplayPhoto(item) {
@@ -931,7 +931,7 @@
       const mode = cardPhotoMode.get(Number(item.id)) || "accident";
       if (mode === "overview") return item.img || FALLBACK_IMG;
       const acc = getAccidentPhotos(item);
-      return acc[0] || item.img || FALLBACK_IMG;
+      return acc[0] || ACCIDENT_LOCAL_PHOTOS[0];
     }
 
     function toggleCardPhoto(event, id, mode) {
@@ -1047,7 +1047,7 @@
           const badgeClass = ["undamaged", "accident", "parts"].includes(item.category) ? item.category : "parts";
           const mediaClass = isAccident && mode === "accident" ? "card-media accident-view" : "card-media";
           const ribbonHtml = isAccident ? `<div class="accident-ribbon">Accident • ${escapeHtml(item.zone || "Impact")}</div>` : "";
-          const tagHtml = isAccident ? `<div class="inspection-tag">Stock Plate • Ask Video</div>` : "";
+          const tagHtml = isAccident ? `<div class="inspection-tag">Yard Asset • Ask Video</div>` : "";
           const toggleHtml = isAccident ? `
             <div class="photo-toggle">
               <button type="button" class="${mode === "accident" ? "active" : ""}" onclick="toggleCardPhoto(event, ${Number(item.id)}, 'accident')">Accident Plate</button>
@@ -1113,10 +1113,10 @@
       const accPhotos = getAccidentPhotos(item);
 
       if (item.category === "accident") {
-        banner.textContent = `ACCIDENT PLATE (${item.zone || "Impact"} • ${item.severity || "Logged"}): ${item.note} Stock reference photo shown—request live yard video before dispatch.`;
+        banner.textContent = `ACCIDENT PLATE (${item.zone || "Impact"} • ${item.severity || "Logged"}): ${item.note} Request live yard video before dispatch.`;
         banner.classList.remove("hidden");
         const buttons = [
-          ...accPhotos.map((url, i) => `<button type="button" data-url="${escapeHtml(url)}" onclick="setDetailPhoto(this.dataset.url)">Accident Plate ${i + 1}</button>`),
+          ...accPhotos.map((url, i) => `<button type="button" data-url="${escapeHtml(url)}" onclick="setDetailPhoto(this.dataset.url)">Accident Photo ${i + 1}</button>`),
           `<button type="button" data-url="${escapeHtml(item.img || FALLBACK_IMG)}" onclick="setDetailPhoto(this.dataset.url)">Overview</button>`
         ];
         bar.innerHTML = buttons.join("");
@@ -1275,7 +1275,7 @@
       const urlInput = document.getElementById("newImg").value.trim();
       const accUrlInput = document.getElementById("newAccidentImg").value.trim();
       const img = urlInput || uploadedPhotoDataUrl || FALLBACK_IMG;
-      const accPhoto = accUrlInput || uploadedAccidentPhotoDataUrl || (category === "accident" ? img : "");
+      const accPhoto = accUrlInput || uploadedAccidentPhotoDataUrl || (category === "accident" ? ACCIDENT_LOCAL_PHOTOS[0] : "");
       const rawNote = document.getElementById("newNote").value.trim() || "Seller-added listing.";
       items.unshift({
         id: Date.now(),
