@@ -181,6 +181,9 @@
       flex-direction: column;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
     }
+    .card.is-damaged {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
     .card-media {
       position: relative;
       aspect-ratio: 16 / 11;
@@ -196,9 +199,36 @@
       object-fit: cover;
       object-position: center;
       display: block;
-      transition: transform 0.25s ease;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .card-media.accident-view img {
+      filter: contrast(1.12) saturate(0.75) sepia(0.18);
     }
     .card-media:hover img { transform: scale(1.03); }
+    .accident-ribbon {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      background: rgba(127, 29, 29, 0.92);
+      border: 1px solid rgba(248, 113, 113, 0.7);
+      color: #fee2e2;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .accident-strip {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
     .photo-toggle {
       position: absolute;
       left: 10px;
@@ -216,9 +246,9 @@
       border-color: rgba(255, 255, 255, 0.18);
     }
     .photo-toggle button.active {
-      background: var(--warn);
-      border-color: var(--warn);
-      color: #111;
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
     }
     .modal-photo-bar {
       display: flex;
@@ -227,9 +257,9 @@
       margin-bottom: 10px;
     }
     .modal-photo-bar button.active {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: var(--warn);
-      color: #fcd34d;
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--danger);
+      color: #fecaca;
       font-weight: 700;
     }
     .card-body {
@@ -257,7 +287,7 @@
       border: 1px solid var(--border);
     }
     .badge.undamaged { color: var(--clean); border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
-    .badge.damaged { color: var(--warn); border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); }
+    .badge.damaged { color: #fca5a5; border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.16); }
     .badge.parts { color: var(--ok); border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12); }
     .card-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
     .card-note { color: var(--muted); font-size: 0.87rem; margin: 0; }
@@ -433,12 +463,12 @@
   <section id="shopView">
     <div class="hero">
       <div class="hero-inner">
-        <div class="hero-kicker">Paystack First Checkout • 80 Undamaged • 80 Salvage • 45 Spare Parts</div>
-        <h1>Search Verified Bikes, Salvage Projects &amp; Spare Parts</h1>
-        <p>Pay securely in <strong>GH₵</strong> via Paystack (MTN MoMo, Telecel Cash, cards) before dispatch. If you run into any payment challenge after checkout, use our WhatsApp support desk.</p>
+        <div class="hero-kicker">Paystack First Checkout • 80 Undamaged • 80 Accident/Salvage • 45 Spare Parts</div>
+        <h1>Search Verified Bikes, Accident Salvage &amp; Spare Parts</h1>
+        <p>Pay securely in <strong>GH₵</strong> via Paystack (MTN MoMo, Telecel Cash, cards) before dispatch. Accident/salvage units are clearly flagged so buyers inspect crash notes before paying.</p>
         <div class="hero-stats">
           <div class="stat"><strong>80 Undamaged</strong>Ready-to-ride scooters &amp; clean bikes</div>
-          <div class="stat"><strong>80 Damaged / Salvage</strong>Rebuild &amp; project motorcycles</div>
+          <div class="stat"><strong>80 Accident / Salvage</strong>Crash-flagged rebuild &amp; project motorcycles</div>
           <div class="stat"><strong>45 Spare Parts</strong>OEM rotors, chains, coils &amp; kits</div>
           <div class="stat">
             <strong>Support WhatsApp</strong>
@@ -450,7 +480,7 @@
 
     <div class="container">
       <div class="controls">
-        <input id="searchInput" type="search" placeholder="Search model, city, damage note, or spare part..." oninput="currentPage = 1; renderCatalog()" />
+        <input id="searchInput" type="search" placeholder="Search model, city, accident note, or spare part..." oninput="currentPage = 1; renderCatalog()" />
         <select id="cityFilter" onchange="currentPage = 1; renderCatalog()">
           <option value="all">All Cities</option>
           <option value="Kumasi">Kumasi</option>
@@ -469,7 +499,7 @@
         <div class="pills" id="categoryPills">
           <button type="button" class="pill active" data-cat="all" onclick="pickCategory('all')">All (205)</button>
           <button type="button" class="pill" data-cat="undamaged" onclick="pickCategory('undamaged')">Undamaged (80)</button>
-          <button type="button" class="pill" data-cat="damaged" onclick="pickCategory('damaged')">Damaged / Salvage (80)</button>
+          <button type="button" class="pill" data-cat="damaged" onclick="pickCategory('damaged')">Accident / Salvage (80)</button>
           <button type="button" class="pill" data-cat="parts" onclick="pickCategory('parts')">Spare Parts (45)</button>
         </div>
         <div class="result-meta" id="resultMeta">Showing listings</div>
@@ -517,7 +547,7 @@
         <label class="field-label" for="newCategory">Condition / Category</label>
         <select id="newCategory">
           <option value="undamaged">Undamaged</option>
-          <option value="damaged">Damaged / Salvage</option>
+          <option value="damaged">Accident / Salvage</option>
           <option value="parts">Spare Parts</option>
         </select>
       </div>
@@ -543,17 +573,17 @@
         <input id="newImgFile" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
       </div>
       <div>
-        <label class="field-label" for="newDamageImg">Damage Photo URL (for Damaged / Salvage)</label>
+        <label class="field-label" for="newDamageImg">Accident Photo URL (for Accident / Salvage)</label>
         <input id="newDamageImg" placeholder="https://..." />
       </div>
       <div>
-        <label class="field-label" for="newDamageImgFile">Or Upload Damage Photo</label>
+        <label class="field-label" for="newDamageImgFile">Or Upload Accident Photo</label>
         <input id="newDamageImgFile" type="file" accept="image/*" onchange="handleDamagePhotoUpload(event)" />
       </div>
     </div>
     <div>
-      <label class="field-label" for="newNote">Inspection / Damage / Specs Note</label>
-      <textarea id="newNote" placeholder="Engine health, papers, damage details, included spares..."></textarea>
+      <label class="field-label" for="newNote">Accident / Inspection / Specs Note</label>
+      <textarea id="newNote" placeholder="Accident impact area, engine health, papers, included spares..."></textarea>
     </div>
     <div class="modal-actions">
       <button type="button" class="primary" onclick="addListing()">Publish Listing</button>
@@ -566,6 +596,7 @@
         <h3 id="detailTitle">Listing Details</h3>
         <button type="button" class="ghost" data-close-modal="detailModal">Close</button>
       </div>
+      <div id="detailAccidentBanner" class="accident-strip hidden" style="margin-bottom:10px;"></div>
       <div id="detailPhotoBar" class="modal-photo-bar hidden"></div>
       <img id="detailImg" class="modal-img" alt="" />
       <div class="meta" style="margin-bottom: 8px;">
@@ -583,6 +614,9 @@
       <div class="modal-head">
         <h2>Complete Order &amp; Paystack Checkout</h2>
         <button type="button" class="ghost" data-close-modal="checkoutModal">Close</button>
+      </div>
+      <div id="checkoutAccidentNotice" class="accident-strip hidden" style="margin-bottom:10px;">
+        One or more items in your cart are <strong>Accident / Salvage</strong> units. Confirm you reviewed the damage notes before paying.
       </div>
       <div id="cartItems"></div>
       <div class="summary-box">
@@ -655,7 +689,7 @@
     const MOTOGH_SUPABASE_URL = "https://imnupkdymkyxjeklwhvm.supabase.co";
     const MOTOGH_SUPABASE_KEY = "sb_publishable_azOKl1ee3lN73Nb1GSFOSQ_KcwLV7_F";
     const WHATSAPP_NUMBER = "15814047620";
-    const ITEMS_STORAGE_KEY = "motogh_items_v7_damage_photos";
+    const ITEMS_STORAGE_KEY = "motogh_items_v8_accident_clear";
     const PAGE_SIZE = 24;
 
     const FREIGHT_RATES = {
@@ -740,11 +774,11 @@
     ];
 
     const DAMAGE_NOTES = [
-      "Front fairing & brake lever damaged; straight frame and strong engine.",
-      "Left tank dent & mirror missing; ideal salvage/rebuild deal.",
-      "Cracked headlight housing & bent peg; wiring harness intact.",
-      "Scratched side cover & exhaust guard; runs & starts for yard test.",
-      "Missing seat & rear fender; clean VIN and rebuildable chassis."
+      "Accident report: Front fairing & brake lever damaged; straight frame and strong engine.",
+      "Accident report: Left tank dent & mirror missing; ideal salvage/rebuild deal.",
+      "Accident report: Cracked headlight housing & bent peg; wiring harness intact.",
+      "Accident report: Scratched side cover & exhaust guard; runs & starts for yard test.",
+      "Accident report: Missing seat & rear fender; clean VIN and rebuildable chassis."
     ];
 
     const PARTS_ITEMS = [
@@ -784,7 +818,7 @@
         const city = CITIES[(i + 1) % CITIES.length];
         list.push({
           id: id++,
-          title: model.includes("Damaged") || model.includes("Salvage") ? model : `${model} (Damaged / Salvage)`,
+          title: model.includes("Damaged") || model.includes("Salvage") ? model : `${model} (Accident / Salvage)`,
           category: "damaged",
           city,
           price: 9500 + ((i * 1450) % 36000),
@@ -820,8 +854,6 @@
     let uploadedPhotoDataUrl = "";
     let uploadedDamagePhotoDataUrl = "";
     const cardPhotoMode = new Map();
-    let activeDetailId = null;
-    let activeDetailPhoto = "";
 
     function safeLoad(key, fallback) {
       try {
@@ -868,7 +900,7 @@
 
     function conditionLabel(cat) {
       if (cat === "undamaged") return "Undamaged";
-      if (cat === "damaged") return "Damaged / Salvage";
+      if (cat === "damaged") return "Accident / Salvage";
       return "Spare Parts";
     }
 
@@ -996,15 +1028,20 @@
           const mode = cardPhotoMode.get(Number(item.id)) || "damage";
           const imgSrc = escapeHtml(getCardDisplayPhoto(item));
           const badgeClass = ["undamaged", "damaged", "parts"].includes(item.category) ? item.category : "parts";
+          const mediaClass = isDamaged && mode === "damage" ? "card-media accident-view" : "card-media";
+          const ribbonHtml = isDamaged ? `<div class="accident-ribbon">Accident / Crash Flagged</div>` : "";
           const toggleHtml = isDamaged ? `
             <div class="photo-toggle">
-              <button type="button" class="${mode === "damage" ? "active" : ""}" onclick="toggleCardPhoto(event, ${Number(item.id)}, 'damage')">Damage Photo</button>
+              <button type="button" class="${mode === "damage" ? "active" : ""}" onclick="toggleCardPhoto(event, ${Number(item.id)}, 'damage')">Accident View</button>
               <button type="button" class="${mode === "clean" ? "active" : ""}" onclick="toggleCardPhoto(event, ${Number(item.id)}, 'clean')">Overview</button>
             </div>
           ` : "";
+          const stripHtml = isDamaged ? `<div class="accident-strip">${escapeHtml(item.note)}</div>` : `<p class="card-note">${escapeHtml(item.note)}</p>`;
+
           return `
-            <article class="card">
-              <div class="card-media" onclick="openDetail(${Number(item.id)})">
+            <article class="card ${isDamaged ? "is-damaged" : ""}">
+              <div class="${mediaClass}" onclick="openDetail(${Number(item.id)})">
+                ${ribbonHtml}
                 <img src="${imgSrc}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
                 ${toggleHtml}
               </div>
@@ -1014,7 +1051,7 @@
                   <span>${escapeHtml(item.city)}</span>
                 </div>
                 <h3 class="card-title">${escapeHtml(item.title)}</h3>
-                <p class="card-note">${escapeHtml(item.note)}</p>
+                ${stripHtml}
                 <div class="price">GH₵ ${Number(item.price).toLocaleString()}</div>
                 <div class="actions">
                   <button type="button" class="primary" onclick="orderNow(${Number(item.id)})">Order &amp; Pay</button>
@@ -1037,32 +1074,36 @@
     }
 
     function setDetailPhoto(url) {
-      activeDetailPhoto = url || FALLBACK_IMG;
       const img = document.getElementById("detailImg");
-      img.src = activeDetailPhoto;
+      img.src = url || FALLBACK_IMG;
       img.onerror = () => { img.onerror = null; img.src = FALLBACK_IMG; };
       document.querySelectorAll("#detailPhotoBar button").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.url === activeDetailPhoto);
+        btn.classList.toggle("active", btn.dataset.url === (url || FALLBACK_IMG));
       });
     }
 
     function openDetail(id) {
       const item = items.find((x) => x.id === id);
       if (!item) return;
-      activeDetailId = item.id;
       document.getElementById("detailTitle").textContent = item.title;
 
+      const banner = document.getElementById("detailAccidentBanner");
       const bar = document.getElementById("detailPhotoBar");
       const dmgPhotos = getDamagePhotos(item);
+
       if (item.category === "damaged") {
+        banner.textContent = `ACCIDENT DISCLOSURE: ${item.note}`;
+        banner.classList.remove("hidden");
         const buttons = [
-          ...dmgPhotos.map((url, i) => `<button type="button" data-url="${escapeHtml(url)}" onclick="setDetailPhoto(this.dataset.url)">Damage ${i + 1}</button>`),
+          ...dmgPhotos.map((url, i) => `<button type="button" data-url="${escapeHtml(url)}" onclick="setDetailPhoto(this.dataset.url)">Accident Photo ${i + 1}</button>`),
           `<button type="button" data-url="${escapeHtml(item.img || FALLBACK_IMG)}" onclick="setDetailPhoto(this.dataset.url)">Overview</button>`
         ];
         bar.innerHTML = buttons.join("");
         bar.classList.remove("hidden");
         setDetailPhoto(dmgPhotos[0] || item.img || FALLBACK_IMG);
       } else {
+        banner.textContent = "";
+        banner.classList.add("hidden");
         bar.innerHTML = "";
         bar.classList.add("hidden");
         setDetailPhoto(item.img || FALLBACK_IMG);
@@ -1119,6 +1160,9 @@
       document.getElementById("cartSubtotal").textContent = `GH₵ ${subtotal.toLocaleString()}`;
       document.getElementById("cartFreight").textContent = `GH₵ ${freight.toLocaleString()}`;
       document.getElementById("cartTotal").textContent = `GH₵ ${total.toLocaleString()}`;
+
+      const hasDamaged = cart.some((x) => x.category === "damaged");
+      document.getElementById("checkoutAccidentNotice").classList.toggle("hidden", !hasDamaged);
     }
 
     function renderCart() {
@@ -1211,6 +1255,7 @@
       const damageUrlInput = document.getElementById("newDamageImg").value.trim();
       const img = urlInput || uploadedPhotoDataUrl || FALLBACK_IMG;
       const damagePhoto = damageUrlInput || uploadedDamagePhotoDataUrl || (category === "damaged" ? img : "");
+      const rawNote = document.getElementById("newNote").value.trim() || "Seller-added listing.";
       items.unshift({
         id: Date.now(),
         title,
@@ -1219,7 +1264,9 @@
         price,
         img,
         damageImages: category === "damaged" && damagePhoto ? [damagePhoto] : [],
-        note: document.getElementById("newNote").value.trim() || "Seller-added listing."
+        note: category === "damaged" && !rawNote.toLowerCase().includes("accident")
+          ? `Accident report: ${rawNote}`
+          : rawNote
       });
       uploadedPhotoDataUrl = "";
       uploadedDamagePhotoDataUrl = "";
