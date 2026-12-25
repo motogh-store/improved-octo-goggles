@@ -199,6 +199,39 @@
       transition: transform 0.25s ease;
     }
     .card-media:hover img { transform: scale(1.03); }
+    .photo-toggle {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 2;
+    }
+    .photo-toggle button {
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 999px;
+      background: rgba(9, 11, 14, 0.88);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .photo-toggle button.active {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #111;
+    }
+    .modal-photo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .modal-photo-bar button.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--warn);
+      color: #fcd34d;
+      font-weight: 700;
+    }
     .card-body {
       padding: 15px;
       display: flex;
@@ -502,12 +535,20 @@
         <input id="newPrice" type="number" placeholder="e.g. 55000" />
       </div>
       <div>
-        <label class="field-label" for="newImg">Image URL (https://...)</label>
+        <label class="field-label" for="newImg">Overview Image URL (https://...)</label>
         <input id="newImg" placeholder="https://..." />
       </div>
       <div>
-        <label class="field-label" for="newImgFile">Or Upload Photo from Phone</label>
+        <label class="field-label" for="newImgFile">Or Upload Overview Photo</label>
         <input id="newImgFile" type="file" accept="image/*" onchange="handlePhotoUpload(event)" />
+      </div>
+      <div>
+        <label class="field-label" for="newDamageImg">Damage Photo URL (for Damaged / Salvage)</label>
+        <input id="newDamageImg" placeholder="https://..." />
+      </div>
+      <div>
+        <label class="field-label" for="newDamageImgFile">Or Upload Damage Photo</label>
+        <input id="newDamageImgFile" type="file" accept="image/*" onchange="handleDamagePhotoUpload(event)" />
       </div>
     </div>
     <div>
@@ -525,6 +566,7 @@
         <h3 id="detailTitle">Listing Details</h3>
         <button type="button" class="ghost" data-close-modal="detailModal">Close</button>
       </div>
+      <div id="detailPhotoBar" class="modal-photo-bar hidden"></div>
       <img id="detailImg" class="modal-img" alt="" />
       <div class="meta" style="margin-bottom: 8px;">
         <span class="badge" id="detailCat"></span>
@@ -613,7 +655,7 @@
     const MOTOGH_SUPABASE_URL = "https://imnupkdymkyxjeklwhvm.supabase.co";
     const MOTOGH_SUPABASE_KEY = "sb_publishable_azOKl1ee3lN73Nb1GSFOSQ_KcwLV7_F";
     const WHATSAPP_NUMBER = "15814047620";
-    const ITEMS_STORAGE_KEY = "motogh_items_v6";
+    const ITEMS_STORAGE_KEY = "motogh_items_v7_damage_photos";
     const PAGE_SIZE = 24;
 
     const FREIGHT_RATES = {
@@ -650,6 +692,13 @@
       ]
     };
 
+    const DAMAGE_PHOTO_POOL = [
+      "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1615172282427-9a57ef2d142e?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1547549082-6bc09f2049ae?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1571646034647-52e6ea84b28c?auto=format&fit=crop&w=1200&q=80"
+    ];
+
     const CITIES = ["Accra", "Kumasi", "Takoradi", "Tamale"];
 
     const UNDAMAGED_MODELS = [
@@ -684,8 +733,8 @@
       "BMW R1250GS", "Ducati Monster 821", "TVS Star HLX", "Haojue NK150", "Yamaha Tracer 9",
       "White Scooter 125 (Salvage)", "Honda Dio 110 (Damaged)", "Yamaha NMAX 155 (Salvage)", "Honda PCX 150 (Damaged)", "Kymco Agility 125 (Salvage)",
       "TVS Ntorq 125 (Damaged)", "Suzuki Access 125 (Salvage)", "SYM Fiddle III (Damaged)", "Bajaj Discover 125 (Salvage)", "Hero Splendor Plus (Damaged)",
-      "Honda Shine 125 (Salvage)", "Yamaha YBR 125 (Damaged)", "Suzuki GN125 (Salvage)", "Haojue HJ150 (Damaged)", "Apsonic AP150 (Salvage)",
-      "Daytona 125 (Damaged)", "Lifan 150-9 (Salvage)", "Zongshen ZS150 (Salvage)", "TVS King Deluxe (Salvage)", "Bajaj RE Compact (Salvage)",
+      "Honda Shine 125 (Salvage)", "Yamaha YBR 125 (Salvage)", "Suzuki GN125 (Salvage)", "Haojue HJ150 (Salvage)", "Apsonic AP150 (Salvage)",
+      "Daytona 125 (Salvage)", "Lifan 150-9 (Salvage)", "Zongshen ZS150 (Salvage)", "TVS King Deluxe (Salvage)", "Bajaj RE Compact (Salvage)",
       "Piaggio Ape City (Salvage)", "Honda Wave 110 (Damaged)", "Yamaha Crypton 110 (Salvage)", "Suzuki Smash 115 (Damaged)", "KTM 200 Duke (Salvage)",
       "Kawasaki Ninja 300 (Damaged)", "Honda CBR250R (Salvage)", "Yamaha R15 V3 (Damaged)", "Bajaj Pulsar 220F (Salvage)", "TVS Apache RTR 160 4V (Damaged)"
     ];
@@ -726,7 +775,8 @@
           city,
           price: 55000 + ((i * 4650) % 140000),
           note: "Zero crash history, verified VIN, inspected & ready for GH₵ dispatch.",
-          img: PHOTO_POOL.undamaged[i % PHOTO_POOL.undamaged.length]
+          img: PHOTO_POOL.undamaged[i % PHOTO_POOL.undamaged.length],
+          damageImages: []
         });
       });
 
@@ -739,7 +789,11 @@
           city,
           price: 9500 + ((i * 1450) % 36000),
           note: DAMAGE_NOTES[i % DAMAGE_NOTES.length],
-          img: PHOTO_POOL.damaged[i % PHOTO_POOL.damaged.length]
+          img: PHOTO_POOL.damaged[i % PHOTO_POOL.damaged.length],
+          damageImages: [
+            DAMAGE_PHOTO_POOL[i % DAMAGE_PHOTO_POOL.length],
+            DAMAGE_PHOTO_POOL[(i + 1) % DAMAGE_PHOTO_POOL.length]
+          ]
         });
       });
 
@@ -752,7 +806,8 @@
           city,
           price: 380 + ((i * 290) % 4800),
           note: "Verified fitment spare part; boxed for regional courier or yard pickup.",
-          img: PHOTO_POOL.parts[i % PHOTO_POOL.parts.length]
+          img: PHOTO_POOL.parts[i % PHOTO_POOL.parts.length],
+          damageImages: []
         });
       });
 
@@ -763,6 +818,10 @@
     let activeCategory = "all";
     let currentPage = 1;
     let uploadedPhotoDataUrl = "";
+    let uploadedDamagePhotoDataUrl = "";
+    const cardPhotoMode = new Map();
+    let activeDetailId = null;
+    let activeDetailPhoto = "";
 
     function safeLoad(key, fallback) {
       try {
@@ -811,6 +870,25 @@
       if (cat === "undamaged") return "Undamaged";
       if (cat === "damaged") return "Damaged / Salvage";
       return "Spare Parts";
+    }
+
+    function getDamagePhotos(item) {
+      if (Array.isArray(item.damageImages) && item.damageImages.length) return item.damageImages;
+      return item.category === "damaged" ? [item.img || FALLBACK_IMG] : [];
+    }
+
+    function getCardDisplayPhoto(item) {
+      if (item.category !== "damaged") return item.img || FALLBACK_IMG;
+      const mode = cardPhotoMode.get(Number(item.id)) || "damage";
+      if (mode === "clean") return item.img || FALLBACK_IMG;
+      const dmg = getDamagePhotos(item);
+      return dmg[0] || item.img || FALLBACK_IMG;
+    }
+
+    function toggleCardPhoto(event, id, mode) {
+      event.stopPropagation();
+      cardPhotoMode.set(Number(id), mode);
+      renderCatalog();
     }
 
     function totalCartUnits() {
@@ -914,12 +992,21 @@
         meta.textContent = `${filtered.length} matching items • Page ${currentPage} of ${totalPages}`;
 
         grid.innerHTML = pageItems.map((item) => {
-          const imgSrc = escapeHtml(item.img || FALLBACK_IMG);
+          const isDamaged = item.category === "damaged";
+          const mode = cardPhotoMode.get(Number(item.id)) || "damage";
+          const imgSrc = escapeHtml(getCardDisplayPhoto(item));
           const badgeClass = ["undamaged", "damaged", "parts"].includes(item.category) ? item.category : "parts";
+          const toggleHtml = isDamaged ? `
+            <div class="photo-toggle">
+              <button type="button" class="${mode === "damage" ? "active" : ""}" onclick="toggleCardPhoto(event, ${Number(item.id)}, 'damage')">Damage Photo</button>
+              <button type="button" class="${mode === "clean" ? "active" : ""}" onclick="toggleCardPhoto(event, ${Number(item.id)}, 'clean')">Overview</button>
+            </div>
+          ` : "";
           return `
             <article class="card">
               <div class="card-media" onclick="openDetail(${Number(item.id)})">
                 <img src="${imgSrc}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
+                ${toggleHtml}
               </div>
               <div class="card-body">
                 <div class="meta">
@@ -949,13 +1036,38 @@
       }
     }
 
+    function setDetailPhoto(url) {
+      activeDetailPhoto = url || FALLBACK_IMG;
+      const img = document.getElementById("detailImg");
+      img.src = activeDetailPhoto;
+      img.onerror = () => { img.onerror = null; img.src = FALLBACK_IMG; };
+      document.querySelectorAll("#detailPhotoBar button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.url === activeDetailPhoto);
+      });
+    }
+
     function openDetail(id) {
       const item = items.find((x) => x.id === id);
       if (!item) return;
+      activeDetailId = item.id;
       document.getElementById("detailTitle").textContent = item.title;
-      const img = document.getElementById("detailImg");
-      img.src = item.img || FALLBACK_IMG;
-      img.onerror = () => { img.onerror = null; img.src = FALLBACK_IMG; };
+
+      const bar = document.getElementById("detailPhotoBar");
+      const dmgPhotos = getDamagePhotos(item);
+      if (item.category === "damaged") {
+        const buttons = [
+          ...dmgPhotos.map((url, i) => `<button type="button" data-url="${escapeHtml(url)}" onclick="setDetailPhoto(this.dataset.url)">Damage ${i + 1}</button>`),
+          `<button type="button" data-url="${escapeHtml(item.img || FALLBACK_IMG)}" onclick="setDetailPhoto(this.dataset.url)">Overview</button>`
+        ];
+        bar.innerHTML = buttons.join("");
+        bar.classList.remove("hidden");
+        setDetailPhoto(dmgPhotos[0] || item.img || FALLBACK_IMG);
+      } else {
+        bar.innerHTML = "";
+        bar.classList.add("hidden");
+        setDetailPhoto(item.img || FALLBACK_IMG);
+      }
+
       const badge = document.getElementById("detailCat");
       badge.textContent = conditionLabel(item.category);
       badge.className = "badge " + (["undamaged", "damaged", "parts"].includes(item.category) ? item.category : "parts");
@@ -1066,6 +1178,7 @@
       localStorage.removeItem("motogh_cart");
       items = [...DEFAULT_ITEMS];
       cart = [];
+      cardPhotoMode.clear();
       currentPage = 1;
       saveState();
       renderCatalog();
@@ -1081,22 +1194,38 @@
       reader.readAsDataURL(file);
     }
 
+    function handleDamagePhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { uploadedDamagePhotoDataUrl = String(reader.result || ""); };
+      reader.readAsDataURL(file);
+    }
+
     function addListing() {
       const title = document.getElementById("newTitle").value.trim();
       const price = Number(document.getElementById("newPrice").value);
       if (!title || !price) return alert("Enter a title and GH₵ price.");
+      const category = document.getElementById("newCategory").value;
       const urlInput = document.getElementById("newImg").value.trim();
+      const damageUrlInput = document.getElementById("newDamageImg").value.trim();
+      const img = urlInput || uploadedPhotoDataUrl || FALLBACK_IMG;
+      const damagePhoto = damageUrlInput || uploadedDamagePhotoDataUrl || (category === "damaged" ? img : "");
       items.unshift({
         id: Date.now(),
         title,
-        category: document.getElementById("newCategory").value,
+        category,
         city: document.getElementById("newCity").value,
         price,
-        img: urlInput || uploadedPhotoDataUrl || FALLBACK_IMG,
+        img,
+        damageImages: category === "damaged" && damagePhoto ? [damagePhoto] : [],
         note: document.getElementById("newNote").value.trim() || "Seller-added listing."
       });
       uploadedPhotoDataUrl = "";
+      uploadedDamagePhotoDataUrl = "";
       document.getElementById("newImgFile").value = "";
+      document.getElementById("newDamageImgFile").value = "";
+      document.getElementById("newDamageImg").value = "";
       saveState();
       renderCatalog();
       setView("shop");
