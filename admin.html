@@ -132,7 +132,7 @@
 
       <div id="dashBox" class="hidden">
         <div class="note-box">
-          <strong>Important:</strong> Orders listed below are read from this browser's localStorage (<code>motogh_orders</code>). To see orders placed by customers on <em>their</em> phones, check your <strong>Paystack Dashboard</strong> or ask me to connect a shared backend (Firebase / Supabase / Cloudflare Worker).
+          <strong>Launch Ledger Note:</strong> This page reads orders saved in this browser (<code>motogh_orders</code>). Always confirm real customer MoMo/card payments in your <strong>Paystack Dashboard</strong> before marking an order verified or dispatching.
         </div>
 
         <div class="stats">
@@ -158,7 +158,6 @@
 
   <script>
     const ADMIN_PIN = "1010";
-    const VERIFY_ENDPOINT = "https://YOUR-WORKER-SUBDOMAIN.workers.dev/verify";
     const ITEMS_STORAGE_KEY = "motogh_items_v6";
 
     let adminUnlocked = sessionStorage.getItem("motogh_admin_unlocked") === "1";
@@ -172,6 +171,10 @@
       }
     }
 
+    function saveOrders(orders) {
+      localStorage.setItem("motogh_orders", JSON.stringify(orders));
+    }
+
     function loadItems() {
       try {
         const parsed = JSON.parse(localStorage.getItem(ITEMS_STORAGE_KEY) || "[]");
@@ -179,10 +182,6 @@
       } catch (_) {
         return [];
       }
-    }
-
-    function saveOrders(orders) {
-      localStorage.setItem("motogh_orders", JSON.stringify(orders));
     }
 
     function escapeHtml(value) {
@@ -209,48 +208,22 @@
       renderAdmin();
     }
 
-    function markVerified(idx) {
+    function markVerified(ref) {
       const orders = loadOrders();
-      if (!orders[idx]) return;
-      orders[idx].verified = true;
-      orders[idx].status = "Verified Paid (Admin)";
+      const target = orders.find((o) => o.ref === ref);
+      if (!target) return;
+      target.verified = true;
+      target.status = "Verified Paid (Paystack Dashboard)";
       saveOrders(orders);
       renderAdmin();
     }
 
-    function deleteOrder(idx) {
+    function deleteOrder(ref) {
       const orders = loadOrders();
-      if (!orders[idx]) return;
-      if (!confirm(`Delete order ${orders[idx].ref}?`)) return;
-      orders.splice(idx, 1);
-      saveOrders(orders);
-      renderAdmin();
-    }
-
-    async function reverifyOrder(idx) {
-      const orders = loadOrders();
-      const order = orders[idx];
-      if (!order) return;
-      if (!VERIFY_ENDPOINT || VERIFY_ENDPOINT.includes("YOUR-WORKER-SUBDOMAIN")) {
-        alert("Configure VERIFY_ENDPOINT in admin.html first, or verify manually in your Paystack Dashboard.");
-        return;
-      }
-      try {
-        const query = new URLSearchParams({
-          reference: order.ref,
-          expectedPesewas: String(Number(order.expectedPesewas || 0))
-        });
-        const res = await fetch(`${VERIFY_ENDPOINT}?${query.toString()}`);
-        const check = await res.json();
-        order.verified = Boolean(check.verified);
-        order.status = order.verified
-          ? "Verified Paid (GHS)"
-          : `Unverified (${check.status || "check Paystack dashboard"})`;
-      } catch (err) {
-        order.verified = false;
-        order.status = "Verification failed";
-      }
-      saveOrders(orders);
+      const target = orders.find((o) => o.ref === ref);
+      if (!target) return;
+      if (!confirm(`Delete order ${ref}?`)) return;
+      saveOrders(orders.filter((o) => o.ref !== ref));
       renderAdmin();
     }
 
@@ -296,16 +269,15 @@
       document.getElementById("admRevenue").textContent = `GH₵ ${revenue.toLocaleString()}`;
       document.getElementById("admPending").textContent = pending;
 
-      const filtered = orders
-        .map((o, idx) => ({ o, idx }))
-        .filter(({ o }) => {
-          if (!q) return true;
-          return `${o.ref} ${o.buyer} ${(o.items || []).join(" ")} ${o.status}`.toLowerCase().includes(q);
-        });
+      const filtered = orders.filter((o) => {
+        if (!q) return true;
+        return `${o.ref} ${o.buyer} ${(o.items || []).join(" ")} ${o.status}`.toLowerCase().includes(q);
+      });
 
       const wrap = document.getElementById("ordersList");
-      wrap.innerHTML = filtered.map(({ o, idx }) => {
+      wrap.innerHTML = filtered.map((o) => {
         const cls = o.verified ? "status-ok" : "status-warn";
+        const safeRef = JSON.stringify(String(o.ref || ""));
         return `
           <div class="row">
             <div>
@@ -316,9 +288,8 @@
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <strong class="${cls}">GH₵ ${Number(o.amount || 0).toLocaleString()}</strong>
-              <button type="button" onclick="markVerified(${idx})">Mark Verified</button>
-              <button type="button" onclick="reverifyOrder(${idx})">Re-verify</button>
-              <button type="button" class="danger" onclick="deleteOrder(${idx})">Delete</button>
+              <button type="button" onclick='markVerified(${safeRef})'>Mark Verified</button>
+              <button type="button" class="danger" onclick='deleteOrder(${safeRef})'>Delete</button>
             </div>
           </div>
         `;
